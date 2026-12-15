@@ -1,7 +1,7 @@
 +++
 title = 'Grafana连接oracle，绕过官方收费插件'
 date = 2026-09-07T11:39:37+08:00
-draft = true
+draft = false
 
 +++
 
