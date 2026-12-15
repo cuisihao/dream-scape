@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>WINDOEWS on </title>
+    <link>https://cshblog.xyz/tags/windoews/</link>
+    <description>Recent content in WINDOEWS on </description>
+    <generator>Hugo</generator>
+    <language>en</language>
+    <copyright>&lt;a href=&#34;https://creativecommons.org/licenses/by-nc/4.0/&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;CC BY-NC 4.0&lt;/a&gt;</copyright>
+    <lastBuildDate>Tue, 16 Jul 2024 13:47:36 +0800</lastBuildDate>
+    <atom:link href="https://cshblog.xyz/tags/windoews/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>使用Electron开发一款widows桌面应用</title>
+      <link>https://cshblog.xyz/articles/electron/</link>
+      <pubDate>Tue, 16 Jul 2024 13:47:36 +0800</pubDate>
+      <guid>https://cshblog.xyz/articles/electron/</guid>
+      <description>编写第一个桌面应用程序 1.创建一个项目文件夹，并cd到该文件夹下面。&#xA;npm init 注意： entry point应该是main.js , author和description可以是任何值，但对于应用程序打包是必需的。&#xA;2.安装electron&#xA;npm install --save-dev electron 3.配置electron项目的运行命令，在package.json中的scripts下添加start命令 4.在项目根目录创建一个index.html页面 5.在项目的根目录下创建一个名为main.js的文件,这个文件是整个应用程序的入口 然后运行 npm start 6.打包发布应用程序 添加Electron Forge作为你应用的开发依赖，并使用它的import命令来设置Forge的脚手架&#xA;npm install --save-dev @electron-forge/cli npx electron-forge import npx electron-forge import 打开应用 </description>
+    </item>
+  </channel>
+</rss>

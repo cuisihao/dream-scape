@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="author" content="">
+<meta name="description" content="系统架构： Red Hat Enterprise Linux 7.9 1.下载rpm镜像 1.1 Docker 官方源 被禁用 使用阿里云源
+echo -e &amp;#34;[docker-ce-stable]\nname=Docker CE Stable - x86_64\nbaseurl=https://mirrors.aliyun.com/docker-ce/linux/centos/7/\$basearch/stable\nenabled=1\ngpgcheck=1\ngpgkey=https://mirrors.aliyun.com/docker-ce/linux/centos/gpg&amp;#34; &amp;gt; /etc/yum.repos.d/docker-ce.repo 1.2 下载docker-rpm包
+yum install --downloadonly --downloaddir=/home/docker-rpms -y docker-ce docker-ce-cli containerd.io 这里红帽系统会出现依赖地狱，为什么会这样？ docker-ce 本身依赖一些系统底层的网络和文件系统组件（例如 container-selinux、libcgroup、fuse-overlayfs 等）。而这些基础组件不在 Docker 的源里，它们属于红帽官方的 extras 或 base 基础软件源。
+因为你的系统提示了 This system is not registered&amp;hellip;（这台红帽系统没有注册订阅，无法使用红帽官方源），导致 yum 找不到这些最基础的依赖包。 解决：借用 阿里云的CentOS 7 基础源
+# 添加 CentOS 7 基础源 (提供 libcgroup 等) echo -e &amp;#34;[base]\nname=CentOS-7 - Base\nbaseurl=https://mirrors.aliyun.com/centos/7/os/\$basearch/\nenabled=1\ngpgcheck=0&amp;#34; &amp;gt; /etc/yum.repos.d/centos-base.repo # 添加 CentOS 7 扩展源 (提供 container-selinux, fuse-overlayfs, slirp4netns 等) echo -e &amp;#34;[extras]\nname=CentOS-7 - Extras\nbaseurl=https://mirrors." />
+<meta name="keywords" content="homepage, blog, Red Hat, LINUX, K8S" />
+<meta name="robots" content="noodp" />
+<meta name="theme-color" content="" />
+<link rel="canonical" href="https://cshblog.xyz/articles/k8s/" />
+
+
+    <title>
+        
+            K8s ::   — blog.x
+        
+    </title>
+
+
+
+
+
+<link rel="stylesheet" href="/main.949191c1dcc9c4a887997048b240354e47152016d821198f89448496ba42e491.css" integrity="sha256-lJGRwdzJxKiHmXBIskA1TkcVIBbYIRmPiUSElrpC5JE=">
+
+
+
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="mask-icon" href="/safari-pinned-tab.svg" color="">
+    <link rel="shortcut icon" href="/favicon.ico">
+    <meta name="msapplication-TileColor" content="">
+
+
+
+  <meta itemprop="name" content="K8s">
+  <meta itemprop="description" content="系统架构： Red Hat Enterprise Linux 7.9 1.下载rpm镜像 1.1 Docker 官方源 被禁用 使用阿里云源
+echo -e &#34;[docker-ce-stable]\nname=Docker CE Stable - x86_64\nbaseurl=https://mirrors.aliyun.com/docker-ce/linux/centos/7/\$basearch/stable\nenabled=1\ngpgcheck=1\ngpgkey=https://mirrors.aliyun.com/docker-ce/linux/centos/gpg&#34; &gt; /etc/yum.repos.d/docker-ce.repo 1.2 下载docker-rpm包
+yum install --downloadonly --downloaddir=/home/docker-rpms -y docker-ce docker-ce-cli containerd.io 这里红帽系统会出现依赖地狱，为什么会这样？ docker-ce 本身依赖一些系统底层的网络和文件系统组件（例如 container-selinux、libcgroup、fuse-overlayfs 等）。而这些基础组件不在 Docker 的源里，它们属于红帽官方的 extras 或 base 基础软件源。
+因为你的系统提示了 This system is not registered…（这台红帽系统没有注册订阅，无法使用红帽官方源），导致 yum 找不到这些最基础的依赖包。 解决：借用 阿里云的CentOS 7 基础源
+# 添加 CentOS 7 基础源 (提供 libcgroup 等) echo -e &#34;[base]\nname=CentOS-7 - Base\nbaseurl=https://mirrors.aliyun.com/centos/7/os/\$basearch/\nenabled=1\ngpgcheck=0&#34; &gt; /etc/yum.repos.d/centos-base.repo # 添加 CentOS 7 扩展源 (提供 container-selinux, fuse-overlayfs, slirp4netns 等) echo -e &#34;[extras]\nname=CentOS-7 - Extras\nbaseurl=https://mirrors.">
+  <meta itemprop="datePublished" content="2026-06-05T09:45:08+08:00">
+  <meta itemprop="dateModified" content="2026-06-05T09:45:08+08:00">
+  <meta itemprop="wordCount" content="598">
+  <meta itemprop="image" content="https://cshblog.xyz/">
+  <meta itemprop="keywords" content="Red Hat,LINUX,K8S">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://cshblog.xyz/">
+  <meta name="twitter:title" content="K8s">
+  <meta name="twitter:description" content="系统架构： Red Hat Enterprise Linux 7.9 1.下载rpm镜像 1.1 Docker 官方源 被禁用 使用阿里云源
+echo -e &#34;[docker-ce-stable]\nname=Docker CE Stable - x86_64\nbaseurl=https://mirrors.aliyun.com/docker-ce/linux/centos/7/\$basearch/stable\nenabled=1\ngpgcheck=1\ngpgkey=https://mirrors.aliyun.com/docker-ce/linux/centos/gpg&#34; &gt; /etc/yum.repos.d/docker-ce.repo 1.2 下载docker-rpm包
+yum install --downloadonly --downloaddir=/home/docker-rpms -y docker-ce docker-ce-cli containerd.io 这里红帽系统会出现依赖地狱，为什么会这样？ docker-ce 本身依赖一些系统底层的网络和文件系统组件（例如 container-selinux、libcgroup、fuse-overlayfs 等）。而这些基础组件不在 Docker 的源里，它们属于红帽官方的 extras 或 base 基础软件源。
+因为你的系统提示了 This system is not registered…（这台红帽系统没有注册订阅，无法使用红帽官方源），导致 yum 找不到这些最基础的依赖包。 解决：借用 阿里云的CentOS 7 基础源
+# 添加 CentOS 7 基础源 (提供 libcgroup 等) echo -e &#34;[base]\nname=CentOS-7 - Base\nbaseurl=https://mirrors.aliyun.com/centos/7/os/\$basearch/\nenabled=1\ngpgcheck=0&#34; &gt; /etc/yum.repos.d/centos-base.repo # 添加 CentOS 7 扩展源 (提供 container-selinux, fuse-overlayfs, slirp4netns 等) echo -e &#34;[extras]\nname=CentOS-7 - Extras\nbaseurl=https://mirrors.">
+
+
+
+    <meta property="og:url" content="https://cshblog.xyz/articles/k8s/">
+  <meta property="og:title" content="K8s">
+  <meta property="og:description" content="系统架构： Red Hat Enterprise Linux 7.9 1.下载rpm镜像 1.1 Docker 官方源 被禁用 使用阿里云源
+echo -e &#34;[docker-ce-stable]\nname=Docker CE Stable - x86_64\nbaseurl=https://mirrors.aliyun.com/docker-ce/linux/centos/7/\$basearch/stable\nenabled=1\ngpgcheck=1\ngpgkey=https://mirrors.aliyun.com/docker-ce/linux/centos/gpg&#34; &gt; /etc/yum.repos.d/docker-ce.repo 1.2 下载docker-rpm包
+yum install --downloadonly --downloaddir=/home/docker-rpms -y docker-ce docker-ce-cli containerd.io 这里红帽系统会出现依赖地狱，为什么会这样？ docker-ce 本身依赖一些系统底层的网络和文件系统组件（例如 container-selinux、libcgroup、fuse-overlayfs 等）。而这些基础组件不在 Docker 的源里，它们属于红帽官方的 extras 或 base 基础软件源。
+因为你的系统提示了 This system is not registered…（这台红帽系统没有注册订阅，无法使用红帽官方源），导致 yum 找不到这些最基础的依赖包。 解决：借用 阿里云的CentOS 7 基础源
+# 添加 CentOS 7 基础源 (提供 libcgroup 等) echo -e &#34;[base]\nname=CentOS-7 - Base\nbaseurl=https://mirrors.aliyun.com/centos/7/os/\$basearch/\nenabled=1\ngpgcheck=0&#34; &gt; /etc/yum.repos.d/centos-base.repo # 添加 CentOS 7 扩展源 (提供 container-selinux, fuse-overlayfs, slirp4netns 等) echo -e &#34;[extras]\nname=CentOS-7 - Extras\nbaseurl=https://mirrors.">
+  <meta property="og:locale" content="en">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="articles">
+    <meta property="article:published_time" content="2026-06-05T09:45:08+08:00">
+    <meta property="article:modified_time" content="2026-06-05T09:45:08+08:00">
+    <meta property="article:tag" content="Red Hat">
+    <meta property="article:tag" content="LINUX">
+    <meta property="article:tag" content="K8S">
+    <meta property="og:image" content="https://cshblog.xyz/">
+
+
+
+
+
+
+    <meta property="article:published_time" content="2026-06-05 09:45:08 &#43;0800 CST" />
+
+
+
+
+
+
+
+
+
+    
+  
+    
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-FR0X89RMPP"></script>
+      <script>
+        var doNotTrack = false;
+        if ( false ) {
+          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
+          var doNotTrack = (dnt == "1" || dnt == "yes");
+        }
+        if (!doNotTrack) {
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-FR0X89RMPP');
+        }
+      </script>
+    
+  
+
+
+
+
+    </head>
+
+    
+        <body>
+    
+    
+        <div class="container">
+            <header class="header">
+    <span class="header__inner">
+        <a href="/" style="text-decoration: none;">
+    <div class="logo">
+        
+            <span class="logo__mark">></span>
+            <span class="logo__text ">
+                hello</span>
+            <span class="logo__cursor" style=
+                  "
+                   
+                   ">
+            </span>
+        
+    </div>
+</a>
+
+
+        <span class="header__right">
+            
+                <nav class="menu">
+    <ul class="menu__inner"><li><a href="/articles">博客</a></li><li><a href="/pictures">画廊</a></li><li><a href="/tags/">标签</a></li><li><a href="/author">关于</a></li><li><a href="/search">搜索</a></li><li><a href="/talk">杂谈</a></li>
+    </ul>
+</nav>
+
+                <span class="menu-trigger">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                        <path d="M0 0h24v24H0z" fill="none"/>
+                        <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/>
+                    </svg>
+                </span>
+            
+            <span style="margin-right: 10px;">
+               |
+            </span>
+                <span class="theme-toggle not-selectable"><svg class="theme-toggler" width="24" height="24" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+   <path d="M22 41C32.4934 41 41 32.4934 41 22C41 11.5066 32.4934 3 22
+   3C11.5066 3 3 11.5066 3 22C3 32.4934 11.5066 41 22 41ZM7 22C7
+   13.7157 13.7157 7 22 7V37C13.7157 37 7 30.2843 7 22Z"/>
+ </svg></span>
+        </span>
+    </span>
+</header>
+
+
+            <div class="content">
+                
+    <main class="post">
+
+        <div class="post-info">
+            
+            </p>
+        </div>
+
+        <article>
+            <h2 class="post-title"><a href="https://cshblog.xyz/articles/k8s/">K8s</a></h2>
+
+            
+            
+            
+
+            <div class="post-content">
+                <h3 id="系统架构-red-hat-enterprise-linux-79">系统架构： Red Hat Enterprise Linux 7.9</h3>
+<h4 id="1下载rpm镜像">1.下载rpm镜像</h4>
+<p>1.1 Docker 官方源 被禁用 使用阿里云源</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>echo -e <span style="color:#e6db74">&#34;[docker-ce-stable]\nname=Docker CE Stable - x86_64\nbaseurl=https://mirrors.aliyun.com/docker-ce/linux/centos/7/\$basearch/stable\nenabled=1\ngpgcheck=1\ngpgkey=https://mirrors.aliyun.com/docker-ce/linux/centos/gpg&#34;</span> &gt; /etc/yum.repos.d/docker-ce.repo
+</span></span></code></pre></div><p>1.2 下载docker-rpm包</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>yum install --downloadonly --downloaddir<span style="color:#f92672">=</span>/home/docker-rpms -y docker-ce docker-ce-cli containerd.io
+</span></span></code></pre></div><p>这里红帽系统会出现依赖地狱，为什么会这样？
+docker-ce 本身依赖一些系统底层的网络和文件系统组件（例如 container-selinux、libcgroup、fuse-overlayfs 等）。而这些基础组件不在 Docker 的源里，它们属于红帽官方的 extras 或 base 基础软件源。</p>
+<p>因为你的系统提示了 This system is not registered&hellip;（这台红帽系统没有注册订阅，无法使用红帽官方源），导致 yum 找不到这些最基础的依赖包。
+解决：借用 阿里云的CentOS 7 基础源</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span><span style="color:#75715e"># 添加 CentOS 7 基础源 (提供 libcgroup 等)</span>
+</span></span><span style="display:flex;"><span>echo -e <span style="color:#e6db74">&#34;[base]\nname=CentOS-7 - Base\nbaseurl=https://mirrors.aliyun.com/centos/7/os/\$basearch/\nenabled=1\ngpgcheck=0&#34;</span> &gt; /etc/yum.repos.d/centos-base.repo
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># 添加 CentOS 7 扩展源 (提供 container-selinux, fuse-overlayfs, slirp4netns 等)</span>
+</span></span><span style="display:flex;"><span>echo -e <span style="color:#e6db74">&#34;[extras]\nname=CentOS-7 - Extras\nbaseurl=https://mirrors.aliyun.com/centos/7/extras/\$basearch/\nenabled=1\ngpgcheck=0&#34;</span> &gt; /etc/yum.repos.d/centos-extras.repo
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># 刷新缓存</span>
+</span></span><span style="display:flex;"><span>yum clean all
+</span></span><span style="display:flex;"><span>yum makecache
+</span></span></code></pre></div><p>1.3 下载k8s rpm包</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span><span style="color:#75715e"># 1. 写入阿里云 K8s 源</span>
+</span></span><span style="display:flex;"><span>echo -e <span style="color:#e6db74">&#34;[kubernetes]\nname=Kubernetes\nbaseurl=https://mirrors.aliyun.com/kubernetes/yum/repos/kubernetes-el7-x86_64/\nenabled=1\ngpgcheck=1\ngpgkey=https://mirrors.aliyun.com/kubernetes/yum/doc/yum-key.gpg https://mirrors.aliyun.com/kubernetes/yum/doc/idx-gpg.key&#34;</span> &gt; /etc/yum.repos.d/kubernetes.repo
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># 2. 仅下载 v1.23.17 的组件及其系统依赖包</span>
+</span></span><span style="display:flex;"><span>mkdir /home/k8s-rpms
+</span></span><span style="display:flex;"><span>yum install --downloadonly --downloaddir<span style="color:#f92672">=</span>/home/k8s-rpms -y kubelet-1.23.17 kubeadm-1.23.17 kubectl-1.23.17
+</span></span></code></pre></div><h4 id="2安装docker">2.安装docker</h4>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>cd /home/docker-rpms
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># 使用 yum 本地安装该目录下的所有包</span>
+</span></span><span style="display:flex;"><span>yum localinstall -y *.rpm
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#设置开机自启</span>
+</span></span><span style="display:flex;"><span>systemctl start docker
+</span></span><span style="display:flex;"><span>systemctl enable docker
+</span></span></code></pre></div><p>2.1.1 修改 Docker 的 Cgroup 驱动为 systemd（K8s 强依赖此设置）：</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>mkdir -p /etc/docker <span style="color:#f92672">&amp;&amp;</span> echo -e <span style="color:#e6db74">&#34;{\n  \&#34;exec-opts\&#34;: [\&#34;native.cgroupdriver=systemd\&#34;]\n}&#34;</span> &gt; /etc/docker/daemon.json
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># 重启 Docker 让配置生效</span>
+</span></span><span style="display:flex;"><span>systemctl daemon-reload
+</span></span><span style="display:flex;"><span>systemctl restart docker
+</span></span></code></pre></div><p>2.2 安装 Kubernetes 组件</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>cd /home/k8s-rpms
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>yum localinstall -y *.rpm
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#设置 kubelet 开机自启</span>
+</span></span><span style="display:flex;"><span>systemctl enable kubelet
+</span></span></code></pre></div><h4 id="3系统底层环境调整">3.系统底层环境调整</h4>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span><span style="color:#75715e"># 1. 关闭 Swap 分区</span>
+</span></span><span style="display:flex;"><span>swapoff -a <span style="color:#f92672">&amp;&amp;</span> sed -i <span style="color:#e6db74">&#39;/swap/d&#39;</span> /etc/fstab
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># 2. 关闭 SELinux</span>
+</span></span><span style="display:flex;"><span>setenforce <span style="color:#ae81ff">0</span> <span style="color:#f92672">&amp;&amp;</span> sed -i <span style="color:#e6db74">&#39;s/^SELINUX=enforcing$/SELINUX=disabled/&#39;</span> /etc/selinux/config
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># 3. 关闭系统自带防火墙</span>
+</span></span><span style="display:flex;"><span>systemctl stop firewalld <span style="color:#f92672">&amp;&amp;</span> systemctl disable firewalld
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># 4. 开启内核网卡桥接和转发权限</span>
+</span></span><span style="display:flex;"><span>echo -e <span style="color:#e6db74">&#34;net.bridge.bridge-nf-call-ip6tables = 1\nnet.bridge.bridge-nf-call-iptables = 1\nnet.ipv4.ip_forward = 1&#34;</span> &gt; /etc/sysctl.d/k8s.conf <span style="color:#f92672">&amp;&amp;</span> sysctl --system
+</span></span></code></pre></div><h4 id="4初始化-kubernetes-集群">4.初始化 Kubernetes 集群</h4>
+<p>4.1 通过阿里云拉取K8s核心系统镜像</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>kubeadm init --apiserver-advertise-address<span style="color:#f92672">=</span><span style="color:#66d9ef">$(</span>ip route get <span style="color:#ae81ff">1</span> | awk <span style="color:#e6db74">&#39;{print $7;exit}&#39;</span><span style="color:#66d9ef">)</span> --image-repository registry.aliyuncs.com/google_containers --pod-network-cidr<span style="color:#f92672">=</span>10.244.0.0/16 --kubernetes-version<span style="color:#f92672">=</span>v1.23.17
+</span></span></code></pre></div><h4 id="5配置权限与安装网络">5.配置权限与安装网络</h4>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>mkdir -p $HOME/.kube
+</span></span><span style="display:flex;"><span>cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
+</span></span><span style="display:flex;"><span>chown <span style="color:#66d9ef">$(</span>id -u<span style="color:#66d9ef">)</span>:<span style="color:#66d9ef">$(</span>id -g<span style="color:#66d9ef">)</span> $HOME/.kube/config
+</span></span></code></pre></div><p>5.1 安装网络插件</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>kubectl apply -f https://github.com/flannel-io/flannel/releases/latest/download/kube-flannel.yml
+</span></span></code></pre></div><p>5.2 单机解除污点限制：默认情况下 K8s 不允许在 Master 节点上运行你的业务容器。如果你这台服务器既当管理节点又想跑业务，执行这一行解除限制：</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>kubectl taint nodes --all node-role.kubernetes.io/master-
+</span></span></code></pre></div><p>K8s安装完成
+<img src="https://cdn.skyimg.net/up/2026/6/5/7f6d1388.webp"></p>
+<h4 id="6-安装springboot项目相关依赖服务">6 安装springboot项目相关依赖服务</h4>
+<p>6.1 安装 Helm</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>wget https://get.helm.sh/helm-v3.12.3-linux-amd64.tar.gz <span style="color:#f92672">&amp;&amp;</span> tar -zxvf helm-v3.12.3-linux-amd64.tar.gz <span style="color:#f92672">&amp;&amp;</span> mv linux-amd64/helm /usr/local/bin/helm <span style="color:#f92672">&amp;&amp;</span>
+</span></span></code></pre></div><p>6.2 安装nacos</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span><span style="color:#75715e">#下载nacos镜像</span>
+</span></span><span style="display:flex;"><span>kubectl create deployment nacos --image<span style="color:#f92672">=</span>swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/nacos/nacos-server:v2.2.3 --port<span style="color:#f92672">=</span><span style="color:#ae81ff">8848</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#设置为单机运行</span>
+</span></span><span style="display:flex;"><span> kubectl patch deployment nacos -p <span style="color:#e6db74">&#39;{&#34;spec&#34;:{&#34;template&#34;:{&#34;spec&#34;:{&#34;containers&#34;:[{&#34;name&#34;:&#34;nacos-server&#34;,&#34;env&#34;:[{&#34;name&#34;:&#34;MODE&#34;,&#34;value&#34;:&#34;standalone&#34;}]}]}}}}&#39;</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#暴露服务</span>
+</span></span><span style="display:flex;"><span>kubectl expose deployment nacos --type<span style="color:#f92672">=</span>NodePort --port<span style="color:#f92672">=</span><span style="color:#ae81ff">8848</span> --target-port<span style="color:#f92672">=</span><span style="color:#ae81ff">8848</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#暴露集群内部所需的 gRPC 端口</span>
+</span></span><span style="display:flex;"><span>kubectl expose deployment nacos --name<span style="color:#f92672">=</span>nacos-grpc --port<span style="color:#f92672">=</span><span style="color:#ae81ff">9848</span> --target-port<span style="color:#f92672">=</span><span style="color:#ae81ff">9848</span>
+</span></span></code></pre></div><p>nacos安装成功
+<img src="https://cdn.skyimg.net/up/2026/6/5/31cedc96.webp"></p>
+<p>6.3 安装Elasticsearch 7.17.3 + Kibana</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span><span style="color:#75715e">#下载es镜像</span>
+</span></span><span style="display:flex;"><span>kubectl create deployment elasticsearch --image<span style="color:#f92672">=</span>swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/library/elasticsearch:7.17.3 --port<span style="color:#f92672">=</span><span style="color:#ae81ff">9200</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#设置为单机运行</span>
+</span></span><span style="display:flex;"><span>kubectl patch deployment elasticsearch -p <span style="color:#e6db74">&#39;{&#34;spec&#34;:{&#34;template&#34;:{&#34;spec&#34;:{&#34;containers&#34;:[{&#34;name&#34;:&#34;elasticsearch&#34;,&#34;env&#34;:[{&#34;name&#34;:&#34;ES_JAVA_OPTS&#34;,&#34;value&#34;:&#34;-Xm12m -Xmx512m&#34;},{&#34;name&#34;:&#34;discovery.type&#34;,&#34;value&#34;:&#34;single-node&#34;}]}]}}}}&#39;</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#暴露服务端口</span>
+</span></span><span style="display:flex;"><span>kubectl expose deployment elasticsearch --type<span style="color:#f92672">=</span>NodePort --port<span style="color:#f92672">=</span><span style="color:#ae81ff">9200</span> --target-port<span style="color:#f92672">=</span><span style="color:#ae81ff">9200</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#下载Kibana镜像</span>
+</span></span><span style="display:flex;"><span> kubectl create deployment kibana --image<span style="color:#f92672">=</span>swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/library/kibana:7.17.3 --port<span style="color:#f92672">=</span><span style="color:#ae81ff">5601</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#暴露kibana服务端口</span>
+</span></span><span style="display:flex;"><span>kubectl expose deployment kibana --type<span style="color:#f92672">=</span>NodePort --port<span style="color:#f92672">=</span><span style="color:#ae81ff">5601</span> --target-port<span style="color:#f92672">=</span><span style="color:#ae81ff">5601</span>
+</span></span></code></pre></div><p><img src="https://cdn.skyimg.net/up/2026/6/5/7fdc70e7.webp">
+<img src="https://cdn.skyimg.net/up/2026/6/5/1f7cbd83.webp">
+6.4 安装sky-walking</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span><span style="color:#75715e">#安装 sky-oap</span>
+</span></span><span style="display:flex;"><span> kubectl create deployment sky-oap --image<span style="color:#f92672">=</span>swr.cn-north-4.myhuaweicloud.com/ddn-k8s/skywalking.docker.scarf.sh/apache/skywalking-oap-server:9.2.0 --port<span style="color:#f92672">=</span><span style="color:#ae81ff">11800</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#安装sky-ui</span>
+</span></span><span style="display:flex;"><span>kubectl create deployment sky-ui --image<span style="color:#f92672">=</span>swr.cn-north-4.myhuaweicloud.com/ddn-k8s/skywalking.docker.scarf.sh/apache/skywalking-ui:9.2.0 --port<span style="color:#f92672">=</span><span style="color:#ae81ff">8080</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#暴露sky-ui端口</span>
+</span></span><span style="display:flex;"><span> kubectl expose deployment sky-ui --type<span style="color:#f92672">=</span>NodePort --port<span style="color:#f92672">=</span><span style="color:#ae81ff">8080</span> --target-port<span style="color:#f92672">=</span><span style="color:#ae81ff">8080</span>
+</span></span><span style="display:flex;"><span> <span style="color:#75715e">#暴露sky-oap通信端口在K8s中</span>
+</span></span><span style="display:flex;"><span> kubectl expose deployment sky-oap --name<span style="color:#f92672">=</span>sky-oap-rest --port<span style="color:#f92672">=</span><span style="color:#ae81ff">12800</span> --target-port<span style="color:#f92672">=</span><span style="color:#ae81ff">12800</span>
+</span></span><span style="display:flex;"><span> <span style="color:#75715e">#前端 sky-ui 注入后端地址变量</span>
+</span></span><span style="display:flex;"><span> kubectl patch deployment sky-ui -p <span style="color:#e6db74">&#39;{&#34;spec&#34;:{&#34;template&#34;:{&#34;spec&#34;:{&#34;containers&#34;:[{&#34;name&#34;:&#34;skywalking-ui&#34;,&#34;env&#34;:[{&#34;name&#34;:&#34;SW_OAP_ADDRESS&#34;,&#34;value&#34;:&#34;http://sky-oap-rest:12800&#34;}]}]}}}}&#39;</span>
+</span></span></code></pre></div><p>做完这些，在浏览器就能看到skywalking的web页面。
+<img src="https://cdn.skyimg.net/up/2026/6/5/176ac737.webp"></p>
+<p>6.5 安装apollo</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span><span style="color:#75715e">#下载阿波罗镜像</span>
+</span></span><span style="display:flex;"><span>kubectl create deployment apollo --image<span style="color:#f92672">=</span>swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/nobodyiam/apollo-quick-start:2.4.0 --port<span style="color:#f92672">=</span><span style="color:#ae81ff">8070</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#暴露阿波罗端口</span>
+</span></span><span style="display:flex;"><span>kubectl expose deployment apollo --type<span style="color:#f92672">=</span>NodePort --port<span style="color:#f92672">=</span><span style="color:#ae81ff">8070</span> --target-port<span style="color:#f92672">=</span><span style="color:#ae81ff">8070</span>
+</span></span></code></pre></div><p>6.6 安装k8s网页版后管</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>docker run -d --restart<span style="color:#f92672">=</span>unless-stopped --name<span style="color:#f92672">=</span>kuboard -p 80:80 -p 10081:10081 -v /root/.kube/:/root/.kube swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/eipwork/kuboard:v3
+</span></span></code></pre></div><p><img src="https://cdn.skyimg.net/up/2026/6/5/567559b1.webp"></p>
+<p>6.7 安装 Prometheus + Grafana 监控
+因为我搭建过Kuboard 网页端 所以直接通过yml导入</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-yaml" data-lang="yaml"><span style="display:flex;"><span><span style="color:#f92672">apiVersion</span>: <span style="color:#ae81ff">v1</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">kind</span>: <span style="color:#ae81ff">ConfigMap</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">metadata</span>:
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">name</span>: <span style="color:#ae81ff">prometheus-config</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">namespace</span>: <span style="color:#ae81ff">default</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">data</span>:
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">prometheus.yml</span>: |<span style="color:#e6db74">
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    global:
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">      scrape_interval: 15s
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    scrape_configs:
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">      - job_name: &#39;kubernetes-nodes&#39;
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">        kubernetes_sd_configs:
+</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">          - role: node</span>    
+</span></span><span style="display:flex;"><span>---
+</span></span><span style="display:flex;"><span><span style="color:#f92672">apiVersion</span>: <span style="color:#ae81ff">apps/v1</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">kind</span>: <span style="color:#ae81ff">Deployment</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">metadata</span>:
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">name</span>: <span style="color:#ae81ff">prometheus</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">namespace</span>: <span style="color:#ae81ff">default</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">spec</span>:
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">replicas</span>: <span style="color:#ae81ff">1</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">selector</span>:
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">matchLabels</span>:
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">app</span>: <span style="color:#ae81ff">prometheus</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">template</span>:
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">metadata</span>:
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">labels</span>:
+</span></span><span style="display:flex;"><span>        <span style="color:#f92672">app</span>: <span style="color:#ae81ff">prometheus</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">spec</span>:
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">containers</span>:
+</span></span><span style="display:flex;"><span>        - <span style="color:#f92672">name</span>: <span style="color:#ae81ff">prometheus</span>
+</span></span><span style="display:flex;"><span>          <span style="color:#f92672">image</span>: <span style="color:#ae81ff">swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/prom/prometheus:v2.36.2</span>
+</span></span><span style="display:flex;"><span>          <span style="color:#f92672">args</span>:
+</span></span><span style="display:flex;"><span>            - <span style="color:#e6db74">&#34;--config.file=/etc/prometheus/prometheus.yml&#34;</span>
+</span></span><span style="display:flex;"><span>          <span style="color:#f92672">ports</span>:
+</span></span><span style="display:flex;"><span>            - <span style="color:#f92672">containerPort</span>: <span style="color:#ae81ff">9090</span>
+</span></span><span style="display:flex;"><span>          <span style="color:#f92672">volumeMounts</span>:
+</span></span><span style="display:flex;"><span>            - <span style="color:#f92672">name</span>: <span style="color:#ae81ff">config-volume</span>
+</span></span><span style="display:flex;"><span>              <span style="color:#f92672">mountPath</span>: <span style="color:#ae81ff">/etc/prometheus</span>
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">volumes</span>:
+</span></span><span style="display:flex;"><span>        - <span style="color:#f92672">name</span>: <span style="color:#ae81ff">config-volume</span>
+</span></span><span style="display:flex;"><span>          <span style="color:#f92672">configMap</span>:
+</span></span><span style="display:flex;"><span>            <span style="color:#f92672">name</span>: <span style="color:#ae81ff">prometheus-config</span>
+</span></span><span style="display:flex;"><span>---
+</span></span><span style="display:flex;"><span><span style="color:#f92672">apiVersion</span>: <span style="color:#ae81ff">apps/v1</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">kind</span>: <span style="color:#ae81ff">Deployment</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">metadata</span>:
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">name</span>: <span style="color:#ae81ff">grafana</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">namespace</span>: <span style="color:#ae81ff">default</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">spec</span>:
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">replicas</span>: <span style="color:#ae81ff">1</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">selector</span>:
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">matchLabels</span>:
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">app</span>: <span style="color:#ae81ff">grafana</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">template</span>:
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">metadata</span>:
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">labels</span>:
+</span></span><span style="display:flex;"><span>        <span style="color:#f92672">app</span>: <span style="color:#ae81ff">grafana</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">spec</span>:
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">containers</span>:
+</span></span><span style="display:flex;"><span>        - <span style="color:#f92672">name</span>: <span style="color:#ae81ff">grafana</span>
+</span></span><span style="display:flex;"><span>          <span style="color:#f92672">image</span>: <span style="color:#ae81ff">swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/grafana/grafana:8.5.27</span>
+</span></span><span style="display:flex;"><span>          <span style="color:#f92672">ports</span>:
+</span></span><span style="display:flex;"><span>            - <span style="color:#f92672">containerPort</span>: <span style="color:#ae81ff">3000</span>
+</span></span><span style="display:flex;"><span>          <span style="color:#f92672">env</span>:
+</span></span><span style="display:flex;"><span>            - <span style="color:#f92672">name</span>: <span style="color:#ae81ff">GF_SECURITY_ADMIN_PASSWORD</span>
+</span></span><span style="display:flex;"><span>              <span style="color:#f92672">value</span>: <span style="color:#e6db74">&#34;prom-operator&#34;</span>
+</span></span><span style="display:flex;"><span>---
+</span></span><span style="display:flex;"><span><span style="color:#f92672">apiVersion</span>: <span style="color:#ae81ff">v1</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">kind</span>: <span style="color:#ae81ff">Service</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">metadata</span>:
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">name</span>: <span style="color:#ae81ff">grafana-service</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">namespace</span>: <span style="color:#ae81ff">default</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">spec</span>:
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">type</span>: <span style="color:#ae81ff">NodePort</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">ports</span>:
+</span></span><span style="display:flex;"><span>    - <span style="color:#f92672">port</span>: <span style="color:#ae81ff">3000</span>
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">targetPort</span>: <span style="color:#ae81ff">3000</span>
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">nodePort</span>: <span style="color:#ae81ff">31030</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">selector</span>:
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">app</span>: <span style="color:#ae81ff">grafana</span>
+</span></span></code></pre></div><p>安装成功
+<img src="https://cdn.skyimg.net/up/2026/6/5/d5e8cba3.webp"></p>
+
+            </div>
+        </article>
+
+        <hr />
+
+        <div class="post-info">
+            
+    <p>
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-tag meta-icon"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7" y2="7"></line></svg>
+
+        <span class="tag"><a href="https://cshblog.xyz/tags/red-hat/">Red Hat</a></span>
+        <span class="tag"><a href="https://cshblog.xyz/tags/linux/">LINUX</a></span>
+        <span class="tag"><a href="https://cshblog.xyz/tags/k8s/">K8S</a></span>
+        
+    </p>
+
+            
+  		</div>
+    </main>
+
+            </div>
+
+            
+                <footer class="footer">
+    
+    
+</footer>
+
+            
+        </div>
+
+        
+
+
+
+<script type="text/javascript" src="/bundle.min.85fad2de4f13fec3bcb3b3cb10430cdb44a7b4a9749b32938241a5c6e77718df7624f1002b880521fdc26e24ec1077fda214bf1cb36ee3045510760d09638cae.js" integrity="sha512-hfrS3k8T/sO8s7PLEEMM20SntKl0mzKTgkGlxud3GN92JPEAK4gFIf3CbiTsEHf9ohS/HLNu4wRVEHYNCWOMrg=="></script>
+
+
+
+
+    </body>
+</html>

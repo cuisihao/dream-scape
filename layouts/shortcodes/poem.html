@@ -1,0 +1,10 @@
+{{ define "main" }}
+<div id="particles-js"></div>
+
+<div class="poem-container">
+  <h1 class="poem-title">{{ .Title }}</h1>
+  <div class="poem-body">
+    {{ .Content | markdownify }}
+  </div>
+</div>
+{{ end }}

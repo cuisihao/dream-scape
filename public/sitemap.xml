@@ -2,19 +2,108 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>localhost/</loc>
+    <loc>https://cshblog.xyz/</loc>
+    <lastmod>2026-09-09T10:38:52+08:00</lastmod>
+  </url><url>
+    <loc>https://cshblog.xyz/talk/</loc>
+    <lastmod>2026-09-09T10:38:52+08:00</lastmod>
+  </url><url>
+    <loc>https://cshblog.xyz/talk/yueyanglouji/</loc>
+    <lastmod>2026-09-09T10:38:52+08:00</lastmod>
+  </url><url>
+    <loc>https://cshblog.xyz/articles/</loc>
+    <lastmod>2026-09-07T11:39:37+08:00</lastmod>
+  </url><url>
+    <loc>https://cshblog.xyz/articles/grafana/</loc>
+    <lastmod>2026-09-07T11:39:37+08:00</lastmod>
+  </url><url>
+    <loc>https://cshblog.xyz/articles/k8s/</loc>
+    <lastmod>2026-06-05T09:45:08+08:00</lastmod>
+  </url><url>
+    <loc>https://cshblog.xyz/tags/k8s/</loc>
+    <lastmod>2026-06-05T09:45:08+08:00</lastmod>
+  </url><url>
+    <loc>https://cshblog.xyz/tags/linux/</loc>
+    <lastmod>2026-06-05T09:45:08+08:00</lastmod>
+  </url><url>
+    <loc>https://cshblog.xyz/tags/red-hat/</loc>
+    <lastmod>2026-06-05T09:45:08+08:00</lastmod>
+  </url><url>
+    <loc>https://cshblog.xyz/tags/</loc>
+    <lastmod>2026-06-05T09:45:08+08:00</lastmod>
+  </url><url>
+    <loc>https://cshblog.xyz/tags/llm/</loc>
+    <lastmod>2026-04-02T14:10:39+08:00</lastmod>
+  </url><url>
+    <loc>https://cshblog.xyz/articles/linux-model/</loc>
+    <lastmod>2026-04-02T14:10:39+08:00</lastmod>
+  </url><url>
+    <loc>https://cshblog.xyz/talk/internet/</loc>
+    <lastmod>2026-03-12T09:05:41+08:00</lastmod>
+  </url><url>
+    <loc>https://cshblog.xyz/talk/quanxue/</loc>
+    <lastmod>2025-07-14T15:05:41+08:00</lastmod>
+  </url><url>
+    <loc>https://cshblog.xyz/talk/luoshen/</loc>
+    <lastmod>2025-07-14T10:50:28+08:00</lastmod>
+  </url><url>
+    <loc>https://cshblog.xyz/talk/sahngyejifang/</loc>
+    <lastmod>2024-11-27T13:48:35+08:00</lastmod>
+  </url><url>
+    <loc>https://cshblog.xyz/talk/suibi/</loc>
+    <lastmod>2024-11-05T13:48:35+08:00</lastmod>
+  </url><url>
+    <loc>https://cshblog.xyz/tags/java/</loc>
+    <lastmod>2024-08-21T15:19:38+08:00</lastmod>
+  </url><url>
+    <loc>https://cshblog.xyz/articles/distributed/</loc>
+    <lastmod>2024-08-21T15:19:38+08:00</lastmod>
+  </url><url>
+    <loc>https://cshblog.xyz/tags/%E6%9E%B6%E6%9E%84/</loc>
+    <lastmod>2024-08-21T15:19:38+08:00</lastmod>
+  </url><url>
+    <loc>https://cshblog.xyz/articles/fastdfs/</loc>
+    <lastmod>2024-07-30T15:30:37+08:00</lastmod>
+  </url><url>
+    <loc>https://cshblog.xyz/talk/keep/</loc>
+    <lastmod>2024-07-26T13:12:55+08:00</lastmod>
+  </url><url>
+    <loc>https://cshblog.xyz/talk/shangye/</loc>
+    <lastmod>2024-07-25T13:48:35+08:00</lastmod>
+  </url><url>
+    <loc>https://cshblog.xyz/articles/nanollery2/</loc>
+    <lastmod>2024-07-18T15:16:16+08:00</lastmod>
+  </url><url>
+    <loc>https://cshblog.xyz/tags/javascript/</loc>
+    <lastmod>2024-07-18T15:16:16+08:00</lastmod>
+  </url><url>
+    <loc>https://cshblog.xyz/tags/windoews/</loc>
+    <lastmod>2024-07-16T13:47:36+08:00</lastmod>
+  </url><url>
+    <loc>https://cshblog.xyz/articles/electron/</loc>
+    <lastmod>2024-07-16T13:47:36+08:00</lastmod>
+  </url><url>
+    <loc>https://cshblog.xyz/articles/ollama/</loc>
+    <lastmod>2024-07-12T16:26:54+08:00</lastmod>
+  </url><url>
+    <loc>https://cshblog.xyz/articles/first/</loc>
     <lastmod>2024-07-11T10:50:31+08:00</lastmod>
   </url><url>
-    <loc>localhost/posts/first/</loc>
-    <lastmod>2024-07-11T10:50:31+08:00</lastmod>
+    <loc>https://cshblog.xyz/tags/untagged/</loc>
+    <lastmod>2024-05-14T10:33:56+08:00</lastmod>
   </url><url>
-    <loc>localhost/posts/</loc>
-    <lastmod>2024-07-11T10:50:31+08:00</lastmod>
+    <loc>https://cshblog.xyz/talk/merosu/</loc>
+    <lastmod>2024-05-14T10:33:56+08:00</lastmod>
   </url><url>
-    <loc>localhost/blog/</loc>
+    <loc>https://cshblog.xyz/author/</loc>
   </url><url>
-    <loc>localhost/series/</loc>
+    <loc>https://cshblog.xyz/pictures/</loc>
   </url><url>
-    <loc>localhost/tags/</loc>
+    <loc>https://cshblog.xyz/categories/</loc>
+  </url><url>
+    <loc>https://cshblog.xyz/search/</loc>
+    <priority>0.1</priority>
+  </url><url>
+    <loc>https://cshblog.xyz/series/</loc>
   </url>
 </urlset>

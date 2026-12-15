@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>LINUX on </title>
+    <link>https://cshblog.xyz/tags/linux/</link>
+    <description>Recent content in LINUX on </description>
+    <generator>Hugo</generator>
+    <language>en</language>
+    <copyright>&lt;a href=&#34;https://creativecommons.org/licenses/by-nc/4.0/&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;CC BY-NC 4.0&lt;/a&gt;</copyright>
+    <lastBuildDate>Fri, 05 Jun 2026 09:45:08 +0800</lastBuildDate>
+    <atom:link href="https://cshblog.xyz/tags/linux/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>K8s</title>
+      <link>https://cshblog.xyz/articles/k8s/</link>
+      <pubDate>Fri, 05 Jun 2026 09:45:08 +0800</pubDate>
+      <guid>https://cshblog.xyz/articles/k8s/</guid>
+      <description>系统架构： Red Hat Enterprise Linux 7.9 1.下载rpm镜像 1.1 Docker 官方源 被禁用 使用阿里云源&#xA;echo -e &amp;#34;[docker-ce-stable]\nname=Docker CE Stable - x86_64\nbaseurl=https://mirrors.aliyun.com/docker-ce/linux/centos/7/\$basearch/stable\nenabled=1\ngpgcheck=1\ngpgkey=https://mirrors.aliyun.com/docker-ce/linux/centos/gpg&amp;#34; &amp;gt; /etc/yum.repos.d/docker-ce.repo 1.2 下载docker-rpm包&#xA;yum install --downloadonly --downloaddir=/home/docker-rpms -y docker-ce docker-ce-cli containerd.io 这里红帽系统会出现依赖地狱，为什么会这样？ docker-ce 本身依赖一些系统底层的网络和文件系统组件（例如 container-selinux、libcgroup、fuse-overlayfs 等）。而这些基础组件不在 Docker 的源里，它们属于红帽官方的 extras 或 base 基础软件源。&#xA;因为你的系统提示了 This system is not registered&amp;hellip;（这台红帽系统没有注册订阅，无法使用红帽官方源），导致 yum 找不到这些最基础的依赖包。 解决：借用 阿里云的CentOS 7 基础源&#xA;# 添加 CentOS 7 基础源 (提供 libcgroup 等) echo -e &amp;#34;[base]\nname=CentOS-7 - Base\nbaseurl=https://mirrors.aliyun.com/centos/7/os/\$basearch/\nenabled=1\ngpgcheck=0&amp;#34; &amp;gt; /etc/yum.repos.d/centos-base.repo # 添加 CentOS 7 扩展源 (提供 container-selinux, fuse-overlayfs, slirp4netns 等) echo -e &amp;#34;[extras]\nname=CentOS-7 - Extras\nbaseurl=https://mirrors.</description>
+    </item>
+    <item>
+      <title>使用CentOS Linux 7 跑ollama本地大模型</title>
+      <link>https://cshblog.xyz/articles/linux-model/</link>
+      <pubDate>Thu, 02 Apr 2026 14:10:39 +0800</pubDate>
+      <guid>https://cshblog.xyz/articles/linux-model/</guid>
+      <description>今天发现了一台CentOS Linux 7 (Core)的服务器，突发奇想，这么老的服务器装一个大模型让它跑个试试如何。&#xA;于是乎开始尝试一番，结果第一个问题就出现了，😓&#xA;问题诊断：你的 Linux 系统出现 ls: command not found（或其他基础命令无法使用）的情况，通常是 PATH 环境变量丢失或损坏 导致的。这是比较常见的故障。&#xA;临时恢复 PATH（立即生效） export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin 命令行的问题暂时处理了，当我尝试安装docker的时候，问题又来了。&#xA;问题原因：CentOS 7 已经停止维护（EOL），官方镜像源下线了，导致 mirrorlist.centos.org 无法解析，并且很多镜像返回 404。&#xA;修复yum库&#xA;# 1. 备份当前仓库（保险起见） cp -r /etc/yum.repos.d /etc/yum.repos.d.bak # 2. 修复所有 CentOS 仓库指向 vault sed -i &amp;#39;s|^mirrorlist=|#mirrorlist=|g&amp;#39; /etc/yum.repos.d/CentOS-*.repo sed -i &amp;#39;s|^#baseurl=http://mirror.centos.org|baseurl=http://vault.centos.org|g&amp;#39; /etc/yum.repos.d/CentOS-*.repo # 3. 清缓存并生成新缓存 yum clean all yum makecache 继续尝试安装docker，这次意料之外的出错了。。。&#xA;问题诊断： 网络连接不稳定（TCP connection reset by peer），加上 CentOS 7 已 EOL，导致下载 Docker 官方 repo 和 vault 包失败。</description>
+    </item>
+    <item>
+      <title>搭建FastDFS分布式文件系统</title>
+      <link>https://cshblog.xyz/articles/fastdfs/</link>
+      <pubDate>Tue, 30 Jul 2024 15:30:37 +0800</pubDate>
+      <guid>https://cshblog.xyz/articles/fastdfs/</guid>
+      <description>一、为什么选择fastDFS 1 FastDFS是用c语言编写的一款开源的分布式文件系统。 2 FastDFS为互联网量身定制，充分考虑了冗余备份、负载均衡、线性扩容等机制，并注重高可用、高性能等指标， 3 使用FastDFS很容易搭建一套高性能的文件服务器集群提供文件上传、下载等服务。 fastDFS架构 FastDFS架构包括 Tracker server和Storage server。 客户端请求Tracker server进行文件上传、下载，通过Tracker server调度最终由Storage server完成文件上传和下载。 Tracker server作用是负载均衡和调度， 通过Tracker server在文件上传时可以根据一些策略找到Storage server提供文件上传服务。 可以将tracker称为追踪服务器或调度服务器。 Storage server作用是文件存储，客户端上传的文件最终存储在Storage服务器上， torage server没有实现自己的文件系统而是利用操作系统 的文件系统来管理文件。 可以将storage称为存储服务器。 安装 1.在opt目录创建fastdfs文件&#xA;2.安装libfastcommon 获取libfastcommon安装包 wget https://github.com/happyfish100/libfastcommon/archive/V1.0.38.tar.gz 报错了，找不到wget命令 安装wget命令 yum -y install wget 继续报错，无法找到镜像 测试是否是网络问题 抓包正常，网络没有问题；尝试更新yum 又开始报错 ###问题原因 出现这个错误是因为使用的 CentOS 7 仓库已经被归档，当前的镜像地址无法找到所需的文件。CentOS 7 的官方支持已经结束，部分仓库已被移至归档库。这导致了你的 yum 命令无法找到所需的元数据文件。CentOS 7 的官方仓库在 2024 年 6 月 30 日之后已经停止维护。因此，使用最新的 CentOS 7 官方仓库可能会遇到问题。 尝试解决： 进入/etc/yum.repos.d目录下找到 CentOS-Base.repo 执行 cp CentOS-Base.repo CentOS-Base.</description>
+    </item>
+    <item>
+      <title>linux系统安装elasticsearch</title>
+      <link>https://cshblog.xyz/articles/first/</link>
+      <pubDate>Thu, 11 Jul 2024 10:50:31 +0800</pubDate>
+      <guid>https://cshblog.xyz/articles/first/</guid>
+      <description>第一： 下载elasticsearch 官网：https://www.elastic.co/cn/ 下载完成后上传到linux服务器上; 注意:root角色没有办法启动es，所以需要先在linux上创建一个用户 我这里创建admin用户。 useradd 用户名 passwd 用户名 #设置用户名的密码 创建用户后，会在home文件夹下自动创建admin的文件夹。 Elasticsearch在linux下使用命令sh elasticsearch start，按键ctrl+c的时候程序就会stop掉，如何将程序在后台启动呢？&#xA;需要使用:./elasticsearch -d 切记这里需要切换linux登录者账号，不可在root角色运行es否则报错 切换到admin用户继续运行./elasticsearch -d 报错 提示我们权限不够 我们给admin账户加上权限chmod +x bin/elasticsearch再执行命令 然后执行ps aux|grep elasticsearch可以查看是否启动 启动成功之后我们通过ip加端口访问es 到此 es已经成功运行了</description>
+    </item>
+  </channel>
+</rss>

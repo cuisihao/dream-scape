@@ -1,0 +1,108 @@
+baseurl      = "https://cshblog.xyz/"
+title        = "My Blog"
+languageCode = "en-us"
+theme        = "hello-friend-ng"
+paginate     = 10
+
+[services]
+ [services.googleAnalytics]
+    ID = 'G-FR0X89RMPP'
+
+[taxonomies]
+  tag      = "tags"
+  category = "categories"
+  series   = "series"
+
+[outputs]
+  home = [ "HTML", "REDIR", "JSON"]
+
+[params]
+  dateform        = "Jan 2, 2006"
+  dateformShort   = "Jan 2"
+  dateformNum     = "2006-01-02"
+  dateformNumTime = "2006-01-02 15:04"
+
+  # Subtitle for home
+  homeSubtitle = ""
+
+  # Set disableReadOtherPosts to true in order to hide the links to other posts.
+  disableReadOtherPosts = false
+
+  # Enable sharing buttons, if you like
+  enableSharingButtons = true
+  
+  # Show a global language switcher in the navigation bar
+
+  enableThemeToggle = true
+  
+  # Metadata mostly used in document's head
+  description = "My new homepage or blog"
+  keywords = "homepage, blog"
+  images = [""]
+[[params.social]]
+name = "email"
+url  = "mailto:1215114244@qq.com"
+[[params.social]]
+name = "github"
+url  = "https://github.com/cuisihao"
+[[params.social]]
+name = "gitlab"
+url  = "https://gitlab.com/cuisihao"
+
+
+[languages]
+  [languages.en]
+    title = ""
+    keywords = ""
+    copyright = '<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>'
+    readOtherPosts = "Read other posts"
+
+  [languages.en.params]
+    subtitle  = "blog.x"
+
+    #[languages.en.params.logo]
+    #  logoText = "csh.blog"
+    #  logoHomeLink = "/"
+    # or
+    #
+    # path = "/img/your-example-logo.svg"
+    # alt = "Your example logo alt text"
+
+  # And you can even create generic menu
+  [[menu.main]]
+    identifier = "blog"
+    name       = "博客"
+    url        = "/articles"
+    weight = 1
+
+  [[menu.main]]
+     identifier = "gallery"
+    name       = "画廊"
+    url        = "/pictures"
+    weight = 2
+
+  [[menu.main]]
+     identifier = "about"
+    name       = "关于"
+    url        = "/author"
+    weight = 4
+
+  
+  [[menu.main]]
+     identifier = "Tags"
+    name       = "标签"
+    url        = "/tags/"
+    weight = 3
+
+    [[menu.main]]
+    identifier = "talk"
+    name       = "杂谈"
+    url        = "/talk"
+    weight = 6
+
+  [[menu.main]]
+    identifier = "search"
+    name       = "搜索"
+    url        = "/search"
+    weight = 6
+  

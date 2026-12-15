@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="author" content="">
+<meta name="description" content="需求：Grafana 需要监视oracle数据库。
+已知：官方提供的oracle插件需要开通cloud才能使用，费用非常贵。
+有没有是什么办法能不使用插件的方式，经过我的研究市面上现在主要有两种；
+1、github提供的第三方插件，需要修改imi文件允许插件
+https://github.com/albertowd/oracle-grafana
+这个我试过了 一是要求版本，二是极大概率不起作用。
+2、通过Grafana的免费的simpod-json-datasorce插件，通过本地springboot项目连接oracle数据库，提供对应的接口让Grafana去查询。有兴趣可以研究一下，我没搞出来，可能是因为Grafana版本的问题。我把连接放下面了。
+Grafana连接oracle数据库插件_grafana oracle-CSDN博客
+好了，下面是我要实现的第三种方式。
+通过 Prometheus Exporter 转发（企业级推荐）。 原理：使用开源的 oracledb_exporter 提取 Oracle 数据库性能与业务指标导出给 Prometheus，Grafana 再通过自带的免费 Prometheus 数据源读取数据进行展示。 开源 Exporter 项目： iamseth/oracledb_exporter 架构流程： Oracle DB ➔ oracledb_exporter ➔ Prometheus ➔ Grafana (内置免费)
+安装oracle-exporter 我这里使用的是K8s的安装方式
+kubectl create deployment oracle-exporter --image=swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/iamseth/oracledb_exporter:latest --port=9161 kubectl expose deployment oracle-exporter --type=NodePort --port=9161 --target-port=9161 安装成功之后，可以在K8s面板中看到对应的node
+接下来添加一个你要用于监控的oracle账号，设置到oracledb_exporter中。
+kubectl set env deployment/oracle-exporter DATA_SOURCE_NAME=&amp;#34;prometheus/prometheus123@192.168.0.xx:1521/orcl&amp;#34; 在Prometheus的prometheus-config文件中添加配置，去抓取oracle-exporter。可以在K8s的面板中对prometheus-config进行修改，也可以在服务器找到prometheus去修改。
+这里提供K8S面板的位置 配置中心-&amp;gt;配置字典
+- job_name: &amp;#39;oracle-exporter&amp;#39; static_configs: - targets: [&amp;#39;oracle-exporter." />
+<meta name="keywords" content="homepage, blog" />
+<meta name="robots" content="noodp" />
+<meta name="theme-color" content="" />
+<link rel="canonical" href="https://cshblog.xyz/articles/grafana/" />
+
+
+    <title>
+        
+            Grafana连接oracle，绕过官方收费插件 ::   — blog.x
+        
+    </title>
+
+
+
+
+
+<link rel="stylesheet" href="/main.949191c1dcc9c4a887997048b240354e47152016d821198f89448496ba42e491.css" integrity="sha256-lJGRwdzJxKiHmXBIskA1TkcVIBbYIRmPiUSElrpC5JE=">
+
+
+
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="mask-icon" href="/safari-pinned-tab.svg" color="">
+    <link rel="shortcut icon" href="/favicon.ico">
+    <meta name="msapplication-TileColor" content="">
+
+
+
+  <meta itemprop="name" content="Grafana连接oracle，绕过官方收费插件">
+  <meta itemprop="description" content="需求：Grafana 需要监视oracle数据库。
+已知：官方提供的oracle插件需要开通cloud才能使用，费用非常贵。
+有没有是什么办法能不使用插件的方式，经过我的研究市面上现在主要有两种；
+1、github提供的第三方插件，需要修改imi文件允许插件
+https://github.com/albertowd/oracle-grafana
+这个我试过了 一是要求版本，二是极大概率不起作用。
+2、通过Grafana的免费的simpod-json-datasorce插件，通过本地springboot项目连接oracle数据库，提供对应的接口让Grafana去查询。有兴趣可以研究一下，我没搞出来，可能是因为Grafana版本的问题。我把连接放下面了。
+Grafana连接oracle数据库插件_grafana oracle-CSDN博客
+好了，下面是我要实现的第三种方式。
+通过 Prometheus Exporter 转发（企业级推荐）。 原理：使用开源的 oracledb_exporter 提取 Oracle 数据库性能与业务指标导出给 Prometheus，Grafana 再通过自带的免费 Prometheus 数据源读取数据进行展示。 开源 Exporter 项目： iamseth/oracledb_exporter 架构流程： Oracle DB ➔ oracledb_exporter ➔ Prometheus ➔ Grafana (内置免费)
+安装oracle-exporter 我这里使用的是K8s的安装方式
+kubectl create deployment oracle-exporter --image=swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/iamseth/oracledb_exporter:latest --port=9161 kubectl expose deployment oracle-exporter --type=NodePort --port=9161 --target-port=9161 安装成功之后，可以在K8s面板中看到对应的node
+接下来添加一个你要用于监控的oracle账号，设置到oracledb_exporter中。
+kubectl set env deployment/oracle-exporter DATA_SOURCE_NAME=&#34;prometheus/prometheus123@192.168.0.xx:1521/orcl&#34; 在Prometheus的prometheus-config文件中添加配置，去抓取oracle-exporter。可以在K8s的面板中对prometheus-config进行修改，也可以在服务器找到prometheus去修改。
+这里提供K8S面板的位置 配置中心-&gt;配置字典
+- job_name: &#39;oracle-exporter&#39; static_configs: - targets: [&#39;oracle-exporter.">
+  <meta itemprop="datePublished" content="2026-09-07T11:39:37+08:00">
+  <meta itemprop="dateModified" content="2026-09-07T11:39:37+08:00">
+  <meta itemprop="wordCount" content="91">
+  <meta itemprop="image" content="https://cshblog.xyz/">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://cshblog.xyz/">
+  <meta name="twitter:title" content="Grafana连接oracle，绕过官方收费插件">
+  <meta name="twitter:description" content="需求：Grafana 需要监视oracle数据库。
+已知：官方提供的oracle插件需要开通cloud才能使用，费用非常贵。
+有没有是什么办法能不使用插件的方式，经过我的研究市面上现在主要有两种；
+1、github提供的第三方插件，需要修改imi文件允许插件
+https://github.com/albertowd/oracle-grafana
+这个我试过了 一是要求版本，二是极大概率不起作用。
+2、通过Grafana的免费的simpod-json-datasorce插件，通过本地springboot项目连接oracle数据库，提供对应的接口让Grafana去查询。有兴趣可以研究一下，我没搞出来，可能是因为Grafana版本的问题。我把连接放下面了。
+Grafana连接oracle数据库插件_grafana oracle-CSDN博客
+好了，下面是我要实现的第三种方式。
+通过 Prometheus Exporter 转发（企业级推荐）。 原理：使用开源的 oracledb_exporter 提取 Oracle 数据库性能与业务指标导出给 Prometheus，Grafana 再通过自带的免费 Prometheus 数据源读取数据进行展示。 开源 Exporter 项目： iamseth/oracledb_exporter 架构流程： Oracle DB ➔ oracledb_exporter ➔ Prometheus ➔ Grafana (内置免费)
+安装oracle-exporter 我这里使用的是K8s的安装方式
+kubectl create deployment oracle-exporter --image=swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/iamseth/oracledb_exporter:latest --port=9161 kubectl expose deployment oracle-exporter --type=NodePort --port=9161 --target-port=9161 安装成功之后，可以在K8s面板中看到对应的node
+接下来添加一个你要用于监控的oracle账号，设置到oracledb_exporter中。
+kubectl set env deployment/oracle-exporter DATA_SOURCE_NAME=&#34;prometheus/prometheus123@192.168.0.xx:1521/orcl&#34; 在Prometheus的prometheus-config文件中添加配置，去抓取oracle-exporter。可以在K8s的面板中对prometheus-config进行修改，也可以在服务器找到prometheus去修改。
+这里提供K8S面板的位置 配置中心-&gt;配置字典
+- job_name: &#39;oracle-exporter&#39; static_configs: - targets: [&#39;oracle-exporter.">
+
+
+
+    <meta property="og:url" content="https://cshblog.xyz/articles/grafana/">
+  <meta property="og:title" content="Grafana连接oracle，绕过官方收费插件">
+  <meta property="og:description" content="需求：Grafana 需要监视oracle数据库。
+已知：官方提供的oracle插件需要开通cloud才能使用，费用非常贵。
+有没有是什么办法能不使用插件的方式，经过我的研究市面上现在主要有两种；
+1、github提供的第三方插件，需要修改imi文件允许插件
+https://github.com/albertowd/oracle-grafana
+这个我试过了 一是要求版本，二是极大概率不起作用。
+2、通过Grafana的免费的simpod-json-datasorce插件，通过本地springboot项目连接oracle数据库，提供对应的接口让Grafana去查询。有兴趣可以研究一下，我没搞出来，可能是因为Grafana版本的问题。我把连接放下面了。
+Grafana连接oracle数据库插件_grafana oracle-CSDN博客
+好了，下面是我要实现的第三种方式。
+通过 Prometheus Exporter 转发（企业级推荐）。 原理：使用开源的 oracledb_exporter 提取 Oracle 数据库性能与业务指标导出给 Prometheus，Grafana 再通过自带的免费 Prometheus 数据源读取数据进行展示。 开源 Exporter 项目： iamseth/oracledb_exporter 架构流程： Oracle DB ➔ oracledb_exporter ➔ Prometheus ➔ Grafana (内置免费)
+安装oracle-exporter 我这里使用的是K8s的安装方式
+kubectl create deployment oracle-exporter --image=swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/iamseth/oracledb_exporter:latest --port=9161 kubectl expose deployment oracle-exporter --type=NodePort --port=9161 --target-port=9161 安装成功之后，可以在K8s面板中看到对应的node
+接下来添加一个你要用于监控的oracle账号，设置到oracledb_exporter中。
+kubectl set env deployment/oracle-exporter DATA_SOURCE_NAME=&#34;prometheus/prometheus123@192.168.0.xx:1521/orcl&#34; 在Prometheus的prometheus-config文件中添加配置，去抓取oracle-exporter。可以在K8s的面板中对prometheus-config进行修改，也可以在服务器找到prometheus去修改。
+这里提供K8S面板的位置 配置中心-&gt;配置字典
+- job_name: &#39;oracle-exporter&#39; static_configs: - targets: [&#39;oracle-exporter.">
+  <meta property="og:locale" content="en">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="articles">
+    <meta property="article:published_time" content="2026-09-07T11:39:37+08:00">
+    <meta property="article:modified_time" content="2026-09-07T11:39:37+08:00">
+    <meta property="og:image" content="https://cshblog.xyz/">
+
+
+
+
+
+
+    <meta property="article:published_time" content="2026-09-07 11:39:37 &#43;0800 CST" />
+
+
+
+
+
+
+
+
+
+    
+  
+    
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-FR0X89RMPP"></script>
+      <script>
+        var doNotTrack = false;
+        if ( false ) {
+          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
+          var doNotTrack = (dnt == "1" || dnt == "yes");
+        }
+        if (!doNotTrack) {
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-FR0X89RMPP');
+        }
+      </script>
+    
+  
+
+
+
+
+    </head>
+
+    
+        <body>
+    
+    
+        <div class="container">
+            <header class="header">
+    <span class="header__inner">
+        <a href="/" style="text-decoration: none;">
+    <div class="logo">
+        
+            <span class="logo__mark">></span>
+            <span class="logo__text ">
+                hello</span>
+            <span class="logo__cursor" style=
+                  "
+                   
+                   ">
+            </span>
+        
+    </div>
+</a>
+
+
+        <span class="header__right">
+            
+                <nav class="menu">
+    <ul class="menu__inner"><li><a href="/articles">博客</a></li><li><a href="/pictures">画廊</a></li><li><a href="/tags/">标签</a></li><li><a href="/author">关于</a></li><li><a href="/search">搜索</a></li><li><a href="/talk">杂谈</a></li>
+    </ul>
+</nav>
+
+                <span class="menu-trigger">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                        <path d="M0 0h24v24H0z" fill="none"/>
+                        <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/>
+                    </svg>
+                </span>
+            
+            <span style="margin-right: 10px;">
+               |
+            </span>
+                <span class="theme-toggle not-selectable"><svg class="theme-toggler" width="24" height="24" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+   <path d="M22 41C32.4934 41 41 32.4934 41 22C41 11.5066 32.4934 3 22
+   3C11.5066 3 3 11.5066 3 22C3 32.4934 11.5066 41 22 41ZM7 22C7
+   13.7157 13.7157 7 22 7V37C13.7157 37 7 30.2843 7 22Z"/>
+ </svg></span>
+        </span>
+    </span>
+</header>
+
+
+            <div class="content">
+                
+    <main class="post">
+
+        <div class="post-info">
+            
+            </p>
+        </div>
+
+        <article>
+            <h2 class="post-title"><a href="https://cshblog.xyz/articles/grafana/">Grafana连接oracle，绕过官方收费插件</a></h2>
+
+            
+            
+            
+
+            <div class="post-content">
+                <p>需求：Grafana 需要监视oracle数据库。</p>
+<p>已知：官方提供的oracle插件需要开通cloud才能使用，费用非常贵。</p>
+<p><img src="https://cdn.skyimg.net/up/2026/9/7/44e0b786.webp"></p>
+<p>有没有是什么办法能不使用插件的方式，经过我的研究市面上现在主要有两种；</p>
+<p>1、github提供的第三方插件，需要修改imi文件允许插件</p>
+<p><a href="https://github.com/albertowd/oracle-grafana">https://github.com/albertowd/oracle-grafana</a></p>
+<p>这个我试过了 一是要求版本，二是极大概率不起作用。</p>
+<p><img src="https://cdn.skyimg.net/up/2026/9/7/66415f62.webp"></p>
+<p>2、通过Grafana的免费的simpod-json-datasorce插件，通过本地springboot项目连接oracle数据库，提供对应的接口让Grafana去查询。有兴趣可以研究一下，我没搞出来，可能是因为Grafana版本的问题。我把连接放下面了。</p>
+<p><a href="https://blog.csdn.net/liuzixuan2010/article/details/131146287">Grafana连接oracle数据库插件_grafana oracle-CSDN博客</a></p>
+<p>好了，下面是我要实现的第三种方式。</p>
+<p>通过 Prometheus Exporter 转发（企业级推荐）。
+原理：使用开源的 oracledb_exporter 提取 Oracle 数据库性能与业务指标导出给 Prometheus，Grafana 再通过自带的免费 Prometheus 数据源读取数据进行展示。
+开源 Exporter 项目：
+iamseth/oracledb_exporter
+架构流程： Oracle DB ➔ oracledb_exporter ➔ Prometheus ➔ Grafana (内置免费)</p>
+<p>安装oracle-exporter 我这里使用的是K8s的安装方式</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>kubectl create deployment oracle-exporter --image<span style="color:#f92672">=</span>swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/iamseth/oracledb_exporter:latest --port<span style="color:#f92672">=</span><span style="color:#ae81ff">9161</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>kubectl expose deployment oracle-exporter --type<span style="color:#f92672">=</span>NodePort --port<span style="color:#f92672">=</span><span style="color:#ae81ff">9161</span> --target-port<span style="color:#f92672">=</span><span style="color:#ae81ff">9161</span>
+</span></span></code></pre></div><p>安装成功之后，可以在K8s面板中看到对应的node</p>
+<p><img src="https://cdn.skyimg.net/up/2026/9/7/534b26df.webp"></p>
+<p>接下来添加一个你要用于监控的oracle账号，设置到oracledb_exporter中。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>kubectl set env deployment/oracle-exporter DATA_SOURCE_NAME<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;prometheus/prometheus123@192.168.0.xx:1521/orcl&#34;</span>
+</span></span></code></pre></div><p>在Prometheus的prometheus-config文件中添加配置，去抓取oracle-exporter。可以在K8s的面板中对prometheus-config进行修改，也可以在服务器找到prometheus去修改。</p>
+<p>这里提供K8S面板的位置 配置中心-&gt;配置字典</p>
+<p><img src="https://cdn.skyimg.net/up/2026/9/7/f3b8a316.webp"></p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span> - job_name: <span style="color:#e6db74">&#39;oracle-exporter&#39;</span>
+</span></span><span style="display:flex;"><span>        static_configs:
+</span></span><span style="display:flex;"><span>         - targets: <span style="color:#f92672">[</span><span style="color:#e6db74">&#39;oracle-exporter.default.svc:9161&#39;</span><span style="color:#f92672">]</span>
+</span></span></code></pre></div><p>添加完成之后，重启Prometheus后再web端看到该页面书名抓取成功。</p>
+<p><img src="https://cdn.skyimg.net/up/2026/9/7/848089a5.webp"></p>
+<p>下面就是登录 Grafana 界面，配置Prometheus。</p>
+<p>1.添加Prometheus为数据源datasource，通过save&amp;test按钮确认添加数据源成功。</p>
+<p><img src="https://cdn.skyimg.net/up/2026/9/7/9f4e3320.webp"></p>
+<p>点击左侧菜单 Dashboards -&gt; Import，在 Import via grafana.com 输入框中填入模板 ID 13555，点击 Load</p>
+<p><img src="https://cdn.skyimg.net/up/2026/9/7/4b98f4b3.webp"></p>
+<p>选择你的 Prometheus 数据源，点击 Import，即可看到oracle完整看板。</p>
+<p><img src="https://cdn.skyimg.net/up/2026/9/7/008901ee.webp"></p>
+
+            </div>
+        </article>
+
+        <hr />
+
+        <div class="post-info">
+            
+            
+  		</div>
+    </main>
+
+            </div>
+
+            
+                <footer class="footer">
+    
+    
+</footer>
+
+            
+        </div>
+
+        
+
+
+
+<script type="text/javascript" src="/bundle.min.85fad2de4f13fec3bcb3b3cb10430cdb44a7b4a9749b32938241a5c6e77718df7624f1002b880521fdc26e24ec1077fda214bf1cb36ee3045510760d09638cae.js" integrity="sha512-hfrS3k8T/sO8s7PLEEMM20SntKl0mzKTgkGlxud3GN92JPEAK4gFIf3CbiTsEHf9ohS/HLNu4wRVEHYNCWOMrg=="></script>
+
+
+
+
+    </body>
+</html>

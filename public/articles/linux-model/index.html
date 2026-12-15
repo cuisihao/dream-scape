@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="author" content="">
+<meta name="description" content="今天发现了一台CentOS Linux 7 (Core)的服务器，突发奇想，这么老的服务器装一个大模型让它跑个试试如何。
+于是乎开始尝试一番，结果第一个问题就出现了，😓
+问题诊断：你的 Linux 系统出现 ls: command not found（或其他基础命令无法使用）的情况，通常是 PATH 环境变量丢失或损坏 导致的。这是比较常见的故障。
+临时恢复 PATH（立即生效） export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin 命令行的问题暂时处理了，当我尝试安装docker的时候，问题又来了。
+问题原因：CentOS 7 已经停止维护（EOL），官方镜像源下线了，导致 mirrorlist.centos.org 无法解析，并且很多镜像返回 404。
+修复yum库
+# 1. 备份当前仓库（保险起见） cp -r /etc/yum.repos.d /etc/yum.repos.d.bak # 2. 修复所有 CentOS 仓库指向 vault sed -i &amp;#39;s|^mirrorlist=|#mirrorlist=|g&amp;#39; /etc/yum.repos.d/CentOS-*.repo sed -i &amp;#39;s|^#baseurl=http://mirror.centos.org|baseurl=http://vault.centos.org|g&amp;#39; /etc/yum.repos.d/CentOS-*.repo # 3. 清缓存并生成新缓存 yum clean all yum makecache 继续尝试安装docker，这次意料之外的出错了。。。
+问题诊断： 网络连接不稳定（TCP connection reset by peer），加上 CentOS 7 已 EOL，导致下载 Docker 官方 repo 和 vault 包失败。" />
+<meta name="keywords" content="homepage, blog, LINUX, LLM" />
+<meta name="robots" content="noodp" />
+<meta name="theme-color" content="" />
+<link rel="canonical" href="https://cshblog.xyz/articles/linux-model/" />
+
+
+    <title>
+        
+            使用CentOS Linux 7 跑ollama本地大模型 ::   — blog.x
+        
+    </title>
+
+
+
+
+
+<link rel="stylesheet" href="/main.949191c1dcc9c4a887997048b240354e47152016d821198f89448496ba42e491.css" integrity="sha256-lJGRwdzJxKiHmXBIskA1TkcVIBbYIRmPiUSElrpC5JE=">
+
+
+
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="mask-icon" href="/safari-pinned-tab.svg" color="">
+    <link rel="shortcut icon" href="/favicon.ico">
+    <meta name="msapplication-TileColor" content="">
+
+
+
+  <meta itemprop="name" content="使用CentOS Linux 7 跑ollama本地大模型">
+  <meta itemprop="description" content="今天发现了一台CentOS Linux 7 (Core)的服务器，突发奇想，这么老的服务器装一个大模型让它跑个试试如何。
+于是乎开始尝试一番，结果第一个问题就出现了，😓
+问题诊断：你的 Linux 系统出现 ls: command not found（或其他基础命令无法使用）的情况，通常是 PATH 环境变量丢失或损坏 导致的。这是比较常见的故障。
+临时恢复 PATH（立即生效） export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin 命令行的问题暂时处理了，当我尝试安装docker的时候，问题又来了。
+问题原因：CentOS 7 已经停止维护（EOL），官方镜像源下线了，导致 mirrorlist.centos.org 无法解析，并且很多镜像返回 404。
+修复yum库
+# 1. 备份当前仓库（保险起见） cp -r /etc/yum.repos.d /etc/yum.repos.d.bak # 2. 修复所有 CentOS 仓库指向 vault sed -i &#39;s|^mirrorlist=|#mirrorlist=|g&#39; /etc/yum.repos.d/CentOS-*.repo sed -i &#39;s|^#baseurl=http://mirror.centos.org|baseurl=http://vault.centos.org|g&#39; /etc/yum.repos.d/CentOS-*.repo # 3. 清缓存并生成新缓存 yum clean all yum makecache 继续尝试安装docker，这次意料之外的出错了。。。
+问题诊断： 网络连接不稳定（TCP connection reset by peer），加上 CentOS 7 已 EOL，导致下载 Docker 官方 repo 和 vault 包失败。">
+  <meta itemprop="datePublished" content="2026-04-02T14:10:39+08:00">
+  <meta itemprop="dateModified" content="2026-04-02T14:10:39+08:00">
+  <meta itemprop="wordCount" content="141">
+  <meta itemprop="image" content="https://cshblog.xyz/">
+  <meta itemprop="keywords" content="LINUX,LLM">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://cshblog.xyz/">
+  <meta name="twitter:title" content="使用CentOS Linux 7 跑ollama本地大模型">
+  <meta name="twitter:description" content="今天发现了一台CentOS Linux 7 (Core)的服务器，突发奇想，这么老的服务器装一个大模型让它跑个试试如何。
+于是乎开始尝试一番，结果第一个问题就出现了，😓
+问题诊断：你的 Linux 系统出现 ls: command not found（或其他基础命令无法使用）的情况，通常是 PATH 环境变量丢失或损坏 导致的。这是比较常见的故障。
+临时恢复 PATH（立即生效） export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin 命令行的问题暂时处理了，当我尝试安装docker的时候，问题又来了。
+问题原因：CentOS 7 已经停止维护（EOL），官方镜像源下线了，导致 mirrorlist.centos.org 无法解析，并且很多镜像返回 404。
+修复yum库
+# 1. 备份当前仓库（保险起见） cp -r /etc/yum.repos.d /etc/yum.repos.d.bak # 2. 修复所有 CentOS 仓库指向 vault sed -i &#39;s|^mirrorlist=|#mirrorlist=|g&#39; /etc/yum.repos.d/CentOS-*.repo sed -i &#39;s|^#baseurl=http://mirror.centos.org|baseurl=http://vault.centos.org|g&#39; /etc/yum.repos.d/CentOS-*.repo # 3. 清缓存并生成新缓存 yum clean all yum makecache 继续尝试安装docker，这次意料之外的出错了。。。
+问题诊断： 网络连接不稳定（TCP connection reset by peer），加上 CentOS 7 已 EOL，导致下载 Docker 官方 repo 和 vault 包失败。">
+
+
+
+    <meta property="og:url" content="https://cshblog.xyz/articles/linux-model/">
+  <meta property="og:title" content="使用CentOS Linux 7 跑ollama本地大模型">
+  <meta property="og:description" content="今天发现了一台CentOS Linux 7 (Core)的服务器，突发奇想，这么老的服务器装一个大模型让它跑个试试如何。
+于是乎开始尝试一番，结果第一个问题就出现了，😓
+问题诊断：你的 Linux 系统出现 ls: command not found（或其他基础命令无法使用）的情况，通常是 PATH 环境变量丢失或损坏 导致的。这是比较常见的故障。
+临时恢复 PATH（立即生效） export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin 命令行的问题暂时处理了，当我尝试安装docker的时候，问题又来了。
+问题原因：CentOS 7 已经停止维护（EOL），官方镜像源下线了，导致 mirrorlist.centos.org 无法解析，并且很多镜像返回 404。
+修复yum库
+# 1. 备份当前仓库（保险起见） cp -r /etc/yum.repos.d /etc/yum.repos.d.bak # 2. 修复所有 CentOS 仓库指向 vault sed -i &#39;s|^mirrorlist=|#mirrorlist=|g&#39; /etc/yum.repos.d/CentOS-*.repo sed -i &#39;s|^#baseurl=http://mirror.centos.org|baseurl=http://vault.centos.org|g&#39; /etc/yum.repos.d/CentOS-*.repo # 3. 清缓存并生成新缓存 yum clean all yum makecache 继续尝试安装docker，这次意料之外的出错了。。。
+问题诊断： 网络连接不稳定（TCP connection reset by peer），加上 CentOS 7 已 EOL，导致下载 Docker 官方 repo 和 vault 包失败。">
+  <meta property="og:locale" content="en">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="articles">
+    <meta property="article:published_time" content="2026-04-02T14:10:39+08:00">
+    <meta property="article:modified_time" content="2026-04-02T14:10:39+08:00">
+    <meta property="article:tag" content="LINUX">
+    <meta property="article:tag" content="LLM">
+    <meta property="og:image" content="https://cshblog.xyz/">
+
+
+
+
+
+
+    <meta property="article:published_time" content="2026-04-02 14:10:39 &#43;0800 CST" />
+
+
+
+
+
+
+
+
+
+    
+  
+    
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-FR0X89RMPP"></script>
+      <script>
+        var doNotTrack = false;
+        if ( false ) {
+          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
+          var doNotTrack = (dnt == "1" || dnt == "yes");
+        }
+        if (!doNotTrack) {
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-FR0X89RMPP');
+        }
+      </script>
+    
+  
+
+
+
+
+    </head>
+
+    
+        <body>
+    
+    
+        <div class="container">
+            <header class="header">
+    <span class="header__inner">
+        <a href="/" style="text-decoration: none;">
+    <div class="logo">
+        
+            <span class="logo__mark">></span>
+            <span class="logo__text ">
+                hello</span>
+            <span class="logo__cursor" style=
+                  "
+                   
+                   ">
+            </span>
+        
+    </div>
+</a>
+
+
+        <span class="header__right">
+            
+                <nav class="menu">
+    <ul class="menu__inner"><li><a href="/articles">博客</a></li><li><a href="/pictures">画廊</a></li><li><a href="/tags/">标签</a></li><li><a href="/author">关于</a></li><li><a href="/search">搜索</a></li><li><a href="/talk">杂谈</a></li>
+    </ul>
+</nav>
+
+                <span class="menu-trigger">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                        <path d="M0 0h24v24H0z" fill="none"/>
+                        <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/>
+                    </svg>
+                </span>
+            
+            <span style="margin-right: 10px;">
+               |
+            </span>
+                <span class="theme-toggle not-selectable"><svg class="theme-toggler" width="24" height="24" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+   <path d="M22 41C32.4934 41 41 32.4934 41 22C41 11.5066 32.4934 3 22
+   3C11.5066 3 3 11.5066 3 22C3 32.4934 11.5066 41 22 41ZM7 22C7
+   13.7157 13.7157 7 22 7V37C13.7157 37 7 30.2843 7 22Z"/>
+ </svg></span>
+        </span>
+    </span>
+</header>
+
+
+            <div class="content">
+                
+    <main class="post">
+
+        <div class="post-info">
+            
+            </p>
+        </div>
+
+        <article>
+            <h2 class="post-title"><a href="https://cshblog.xyz/articles/linux-model/">使用CentOS Linux 7 跑ollama本地大模型</a></h2>
+
+            
+            
+            
+
+            <div class="post-content">
+                <p>今天发现了一台CentOS Linux 7 (Core)的服务器，突发奇想，这么老的服务器装一个大模型让它跑个试试如何。</p>
+<p>于是乎开始尝试一番，结果第一个问题就出现了，😓</p>
+<p><img src="https://cdn.skyimg.net/up/2026/4/2/cdf41d8d.webp"></p>
+<p><!-- raw HTML omitted -->问题诊断：你的 Linux 系统出现 ls: command not found（或其他基础命令无法使用）的情况，通常是 PATH 环境变量丢失或损坏 导致的。这是比较常见的故障。<!-- raw HTML omitted --></p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-javascript" data-lang="javascript"><span style="display:flex;"><span><span style="color:#a6e22e">临时恢复</span> <span style="color:#a6e22e">PATH</span><span style="color:#960050;background-color:#1e0010">（</span><span style="color:#a6e22e">立即生效</span><span style="color:#960050;background-color:#1e0010">）</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">export</span> <span style="color:#a6e22e">PATH</span><span style="color:#f92672">=</span><span style="color:#960050;background-color:#1e0010">/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin</span>
+</span></span></code></pre></div><p>命令行的问题暂时处理了，当我尝试安装docker的时候，问题又来了。</p>
+<p><img src="https://cdn.skyimg.net/up/2026/4/2/885de54a.webp"></p>
+<p><!-- raw HTML omitted -->问题原因：CentOS 7 已经停止维护（EOL），官方镜像源下线了，导致 mirrorlist.centos.org 无法解析，并且很多镜像返回 404。<!-- raw HTML omitted --></p>
+<p><strong>修复yum库</strong></p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-javascript" data-lang="javascript"><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010">#</span> <span style="color:#ae81ff">1.</span> <span style="color:#a6e22e">备份当前仓库</span><span style="color:#960050;background-color:#1e0010">（</span><span style="color:#a6e22e">保险起见</span><span style="color:#960050;background-color:#1e0010">）</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">cp</span> <span style="color:#f92672">-</span><span style="color:#a6e22e">r</span> <span style="color:#f92672">/</span><span style="color:#a6e22e">etc</span><span style="color:#f92672">/</span><span style="color:#a6e22e">yum</span>.<span style="color:#a6e22e">repos</span>.<span style="color:#a6e22e">d</span> <span style="color:#f92672">/</span><span style="color:#a6e22e">etc</span><span style="color:#f92672">/</span><span style="color:#a6e22e">yum</span>.<span style="color:#a6e22e">repos</span>.<span style="color:#a6e22e">d</span>.<span style="color:#a6e22e">bak</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010">#</span> <span style="color:#ae81ff">2.</span> <span style="color:#a6e22e">修复所有</span> <span style="color:#a6e22e">CentOS</span> <span style="color:#a6e22e">仓库指向</span> <span style="color:#a6e22e">vault</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">sed</span> <span style="color:#f92672">-</span><span style="color:#a6e22e">i</span> <span style="color:#e6db74">&#39;s|^mirrorlist=|#mirrorlist=|g&#39;</span> <span style="color:#f92672">/</span><span style="color:#a6e22e">etc</span><span style="color:#f92672">/</span><span style="color:#a6e22e">yum</span>.<span style="color:#a6e22e">repos</span>.<span style="color:#a6e22e">d</span><span style="color:#f92672">/</span><span style="color:#a6e22e">CentOS</span><span style="color:#f92672">-*</span>.<span style="color:#a6e22e">repo</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">sed</span> <span style="color:#f92672">-</span><span style="color:#a6e22e">i</span> <span style="color:#e6db74">&#39;s|^#baseurl=http://mirror.centos.org|baseurl=http://vault.centos.org|g&#39;</span> <span style="color:#f92672">/</span><span style="color:#a6e22e">etc</span><span style="color:#f92672">/</span><span style="color:#a6e22e">yum</span>.<span style="color:#a6e22e">repos</span>.<span style="color:#a6e22e">d</span><span style="color:#f92672">/</span><span style="color:#a6e22e">CentOS</span><span style="color:#f92672">-*</span>.<span style="color:#a6e22e">repo</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010">#</span> <span style="color:#ae81ff">3.</span> <span style="color:#a6e22e">清缓存并生成新缓存</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">yum</span> <span style="color:#a6e22e">clean</span> <span style="color:#a6e22e">all</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">yum</span> <span style="color:#a6e22e">makecache</span>
+</span></span></code></pre></div><p>继续尝试安装docker，这次意料之外的出错了。。。</p>
+<p><img src="https://cdn.skyimg.net/up/2026/4/2/e30fd525.webp"></p>
+<p><!-- raw HTML omitted -->问题诊断： 网络连接不稳定（TCP connection reset by peer），加上 CentOS 7 已 EOL，导致下载 Docker 官方 repo 和 vault 包失败。<!-- raw HTML omitted --></p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-javascript" data-lang="javascript"><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010">#</span> <span style="color:#ae81ff">1.</span> <span style="color:#a6e22e">恢复</span> <span style="color:#a6e22e">PATH</span> <span style="color:#a6e22e">并更新</span> <span style="color:#a6e22e">nss</span><span style="color:#960050;background-color:#1e0010">（</span><span style="color:#a6e22e">解决</span> <span style="color:#a6e22e">TLS</span> <span style="color:#a6e22e">握手问题</span><span style="color:#960050;background-color:#1e0010">）</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">export</span> <span style="color:#a6e22e">PATH</span><span style="color:#f92672">=</span><span style="color:#960050;background-color:#1e0010">/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">yum</span> <span style="color:#a6e22e">install</span> <span style="color:#f92672">-</span><span style="color:#a6e22e">y</span> <span style="color:#a6e22e">nss</span> <span style="color:#a6e22e">curl</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010">#</span> <span style="color:#ae81ff">2.</span> <span style="color:#a6e22e">彻底修复</span> <span style="color:#a6e22e">CentOS</span> <span style="color:#a6e22e">仓库</span><span style="color:#960050;background-color:#1e0010">（</span><span style="color:#a6e22e">使用</span> <span style="color:#a6e22e">vault</span><span style="color:#960050;background-color:#1e0010">）</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">cat</span> <span style="color:#f92672">&gt;</span> <span style="color:#e6db74">/etc/yum</span>.<span style="color:#a6e22e">repos</span>.<span style="color:#a6e22e">d</span><span style="color:#f92672">/</span><span style="color:#a6e22e">CentOS</span><span style="color:#f92672">-</span><span style="color:#a6e22e">Base</span>.<span style="color:#a6e22e">repo</span> <span style="color:#f92672">&lt;&lt;</span> <span style="color:#a6e22e">EOF</span>
+</span></span><span style="display:flex;"><span>[<span style="color:#a6e22e">base</span>]
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">name</span><span style="color:#f92672">=</span><span style="color:#a6e22e">CentOS</span><span style="color:#f92672">-</span><span style="color:#ae81ff">7.9</span>.<span style="color:#ae81ff">2009</span> <span style="color:#f92672">-</span> <span style="color:#a6e22e">Base</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">baseurl</span><span style="color:#f92672">=</span><span style="color:#a6e22e">http</span><span style="color:#f92672">:</span><span style="color:#75715e">//vault.centos.org/7.9.2009/os/x86_64/
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#a6e22e">gpgcheck</span><span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">gpgkey</span><span style="color:#f92672">=</span><span style="color:#a6e22e">file</span><span style="color:#f92672">:</span><span style="color:#75715e">///etc/pki/rpm-gpg/RPM-GPG-KEY-CentOS-7
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span>[<span style="color:#a6e22e">updates</span>]
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">name</span><span style="color:#f92672">=</span><span style="color:#a6e22e">CentOS</span><span style="color:#f92672">-</span><span style="color:#ae81ff">7.9</span>.<span style="color:#ae81ff">2009</span> <span style="color:#f92672">-</span> <span style="color:#a6e22e">Updates</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">baseurl</span><span style="color:#f92672">=</span><span style="color:#a6e22e">http</span><span style="color:#f92672">:</span><span style="color:#75715e">//vault.centos.org/7.9.2009/updates/x86_64/
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#a6e22e">gpgcheck</span><span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">gpgkey</span><span style="color:#f92672">=</span><span style="color:#a6e22e">file</span><span style="color:#f92672">:</span><span style="color:#75715e">///etc/pki/rpm-gpg/RPM-GPG-KEY-CentOS-7
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span>[<span style="color:#a6e22e">extras</span>]
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">name</span><span style="color:#f92672">=</span><span style="color:#a6e22e">CentOS</span><span style="color:#f92672">-</span><span style="color:#ae81ff">7.9</span>.<span style="color:#ae81ff">2009</span> <span style="color:#f92672">-</span> <span style="color:#a6e22e">Extras</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">baseurl</span><span style="color:#f92672">=</span><span style="color:#a6e22e">http</span><span style="color:#f92672">:</span><span style="color:#75715e">//vault.centos.org/7.9.2009/extras/x86_64/
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#a6e22e">gpgcheck</span><span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">gpgkey</span><span style="color:#f92672">=</span><span style="color:#a6e22e">file</span><span style="color:#f92672">:</span><span style="color:#75715e">///etc/pki/rpm-gpg/RPM-GPG-KEY-CentOS-7
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#a6e22e">EOF</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">yum</span> <span style="color:#a6e22e">clean</span> <span style="color:#a6e22e">all</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">yum</span> <span style="color:#a6e22e">makecache</span>
+</span></span></code></pre></div><p>到此docker总算是安装成功了。</p>
+<p><img src="https://cdn.skyimg.net/up/2026/4/2/66b51501.webp"></p>
+<p>安装ollama</p>
+<p>docker拉取镜像，因为国内已经禁止使用docker所以默认docker地址，无法再拉取镜像。</p>
+<p>这里推荐一个网址：https://docker.aityp.com/s/docker.io</p>
+<p>这里可以拉取你想要的镜像。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-javascript" data-lang="javascript"><span style="display:flex;"><span><span style="color:#a6e22e">docker</span> <span style="color:#a6e22e">pull</span> <span style="color:#a6e22e">swr</span>.<span style="color:#a6e22e">cn</span><span style="color:#f92672">-</span><span style="color:#a6e22e">north</span><span style="color:#f92672">-</span><span style="color:#ae81ff">4.</span><span style="color:#a6e22e">myhuaweicloud</span>.<span style="color:#a6e22e">com</span><span style="color:#f92672">/</span><span style="color:#a6e22e">ddn</span><span style="color:#f92672">-</span><span style="color:#a6e22e">k8s</span><span style="color:#f92672">/</span><span style="color:#a6e22e">ghcr</span>.<span style="color:#a6e22e">io</span><span style="color:#f92672">/</span><span style="color:#a6e22e">open</span><span style="color:#f92672">-</span><span style="color:#a6e22e">webui</span><span style="color:#f92672">/</span><span style="color:#a6e22e">open</span><span style="color:#f92672">-</span><span style="color:#a6e22e">webui</span><span style="color:#f92672">:</span><span style="color:#a6e22e">v0</span>.<span style="color:#ae81ff">6.42</span><span style="color:#f92672">-</span><span style="color:#a6e22e">ollama</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">docker</span> <span style="color:#a6e22e">tag</span>  <span style="color:#a6e22e">swr</span>.<span style="color:#a6e22e">cn</span><span style="color:#f92672">-</span><span style="color:#a6e22e">north</span><span style="color:#f92672">-</span><span style="color:#ae81ff">4.</span><span style="color:#a6e22e">myhuaweicloud</span>.<span style="color:#a6e22e">com</span><span style="color:#f92672">/</span><span style="color:#a6e22e">ddn</span><span style="color:#f92672">-</span><span style="color:#a6e22e">k8s</span><span style="color:#f92672">/</span><span style="color:#a6e22e">ghcr</span>.<span style="color:#a6e22e">io</span><span style="color:#f92672">/</span><span style="color:#a6e22e">open</span><span style="color:#f92672">-</span><span style="color:#a6e22e">webui</span><span style="color:#f92672">/</span><span style="color:#a6e22e">open</span><span style="color:#f92672">-</span><span style="color:#a6e22e">webui</span><span style="color:#f92672">:</span><span style="color:#a6e22e">v0</span>.<span style="color:#ae81ff">6.42</span><span style="color:#f92672">-</span><span style="color:#a6e22e">ollama</span>  <span style="color:#a6e22e">ghcr</span>.<span style="color:#a6e22e">io</span><span style="color:#f92672">/</span><span style="color:#a6e22e">open</span><span style="color:#f92672">-</span><span style="color:#a6e22e">webui</span><span style="color:#f92672">/</span><span style="color:#a6e22e">open</span><span style="color:#f92672">-</span><span style="color:#a6e22e">webui</span><span style="color:#f92672">:</span><span style="color:#a6e22e">v0</span>.<span style="color:#ae81ff">6.42</span><span style="color:#f92672">-</span><span style="color:#a6e22e">ollama</span>
+</span></span></code></pre></div><p>下载ollama之后，在docker中启动该镜像。</p>
+<p><img src="https://cdn.skyimg.net/up/2026/4/2/d993acdc.webp"></p>
+<p>这里就启动成功了，那让我们访问看看吧。</p>
+<p><img src="https://cdn.skyimg.net/up/2026/4/2/82447603.webp"></p>
+<p>登录之后就可以加载自己的大模型了。</p>
+<p><img src="https://cdn.skyimg.net/up/2026/4/2/0a2ae042.webp"></p>
+
+            </div>
+        </article>
+
+        <hr />
+
+        <div class="post-info">
+            
+    <p>
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-tag meta-icon"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7" y2="7"></line></svg>
+
+        <span class="tag"><a href="https://cshblog.xyz/tags/linux/">LINUX</a></span>
+        <span class="tag"><a href="https://cshblog.xyz/tags/llm/">LLM</a></span>
+        
+    </p>
+
+            
+  		</div>
+    </main>
+
+            </div>
+
+            
+                <footer class="footer">
+    
+    
+</footer>
+
+            
+        </div>
+
+        
+
+
+
+<script type="text/javascript" src="/bundle.min.85fad2de4f13fec3bcb3b3cb10430cdb44a7b4a9749b32938241a5c6e77718df7624f1002b880521fdc26e24ec1077fda214bf1cb36ee3045510760d09638cae.js" integrity="sha512-hfrS3k8T/sO8s7PLEEMM20SntKl0mzKTgkGlxud3GN92JPEAK4gFIf3CbiTsEHf9ohS/HLNu4wRVEHYNCWOMrg=="></script>
+
+
+
+
+    </body>
+</html>

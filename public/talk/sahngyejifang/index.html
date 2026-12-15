@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="author" content="">
+<meta name="description" content="为响应野生动物园紧急事件预警演练，包括 地震，火灾，台风等一系列灾害造成的断电问题。公司在上野搭建了两套机房，分别为主机房和备用机房。
+主机房：处理目前动物园所有业务。也是动物园一直在使用的系统。使用网段2
+备用机房：与主机房不同电路，不同网络，使用网段155
+演练内容：主机房断电，主机房所有服务全部中断。紧急切换到备用机房。
+实际演练过程：
+1.主机房断电； 断开阿里云nginx；
+2.这时主机房所有项目停止工作，c端，ota，B端，闸机，人脸服务，全部停止服务。
+3.切断备用机房主从同步
+4.show master status。查看备用机房，binlog日志记录
+5.切换阿里云nginx ip，流量全部指向备用机房，ota通过域名指向备用机房。
+6.替换闸机检票为手持机检票。
+7.主机房恢复，主机房数据库写入备机房数据库信息，做数据库主从同步。
+8.当主机房数据同步了备用机房数据后，断开nginx链接，直到主机房position不再变化。同步备机房数据结束。
+9.切换nginx指向主机房。
+打开备机房主从同步，继续同步主机房数据。 " />
+<meta name="keywords" content="homepage, blog" />
+<meta name="robots" content="noodp" />
+<meta name="theme-color" content="" />
+<link rel="canonical" href="https://cshblog.xyz/talk/sahngyejifang/" />
+
+
+    <title>
+        
+            上海野生动物园主备机房切换演练 ::   — blog.x
+        
+    </title>
+
+
+
+
+
+<link rel="stylesheet" href="/main.949191c1dcc9c4a887997048b240354e47152016d821198f89448496ba42e491.css" integrity="sha256-lJGRwdzJxKiHmXBIskA1TkcVIBbYIRmPiUSElrpC5JE=">
+
+
+
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="mask-icon" href="/safari-pinned-tab.svg" color="">
+    <link rel="shortcut icon" href="/favicon.ico">
+    <meta name="msapplication-TileColor" content="">
+
+
+
+  <meta itemprop="name" content="上海野生动物园主备机房切换演练">
+  <meta itemprop="description" content="为响应野生动物园紧急事件预警演练，包括 地震，火灾，台风等一系列灾害造成的断电问题。公司在上野搭建了两套机房，分别为主机房和备用机房。
+主机房：处理目前动物园所有业务。也是动物园一直在使用的系统。使用网段2
+备用机房：与主机房不同电路，不同网络，使用网段155
+演练内容：主机房断电，主机房所有服务全部中断。紧急切换到备用机房。
+实际演练过程：
+1.主机房断电； 断开阿里云nginx；
+2.这时主机房所有项目停止工作，c端，ota，B端，闸机，人脸服务，全部停止服务。
+3.切断备用机房主从同步
+4.show master status。查看备用机房，binlog日志记录
+5.切换阿里云nginx ip，流量全部指向备用机房，ota通过域名指向备用机房。
+6.替换闸机检票为手持机检票。
+7.主机房恢复，主机房数据库写入备机房数据库信息，做数据库主从同步。
+8.当主机房数据同步了备用机房数据后，断开nginx链接，直到主机房position不再变化。同步备机房数据结束。
+9.切换nginx指向主机房。
+打开备机房主从同步，继续同步主机房数据。 ">
+  <meta itemprop="datePublished" content="2024-11-27T13:48:35+08:00">
+  <meta itemprop="dateModified" content="2024-11-27T13:48:35+08:00">
+  <meta itemprop="wordCount" content="20">
+  <meta itemprop="image" content="https://cshblog.xyz/">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://cshblog.xyz/">
+  <meta name="twitter:title" content="上海野生动物园主备机房切换演练">
+  <meta name="twitter:description" content="为响应野生动物园紧急事件预警演练，包括 地震，火灾，台风等一系列灾害造成的断电问题。公司在上野搭建了两套机房，分别为主机房和备用机房。
+主机房：处理目前动物园所有业务。也是动物园一直在使用的系统。使用网段2
+备用机房：与主机房不同电路，不同网络，使用网段155
+演练内容：主机房断电，主机房所有服务全部中断。紧急切换到备用机房。
+实际演练过程：
+1.主机房断电； 断开阿里云nginx；
+2.这时主机房所有项目停止工作，c端，ota，B端，闸机，人脸服务，全部停止服务。
+3.切断备用机房主从同步
+4.show master status。查看备用机房，binlog日志记录
+5.切换阿里云nginx ip，流量全部指向备用机房，ota通过域名指向备用机房。
+6.替换闸机检票为手持机检票。
+7.主机房恢复，主机房数据库写入备机房数据库信息，做数据库主从同步。
+8.当主机房数据同步了备用机房数据后，断开nginx链接，直到主机房position不再变化。同步备机房数据结束。
+9.切换nginx指向主机房。
+打开备机房主从同步，继续同步主机房数据。 ">
+
+
+
+    <meta property="og:url" content="https://cshblog.xyz/talk/sahngyejifang/">
+  <meta property="og:title" content="上海野生动物园主备机房切换演练">
+  <meta property="og:description" content="为响应野生动物园紧急事件预警演练，包括 地震，火灾，台风等一系列灾害造成的断电问题。公司在上野搭建了两套机房，分别为主机房和备用机房。
+主机房：处理目前动物园所有业务。也是动物园一直在使用的系统。使用网段2
+备用机房：与主机房不同电路，不同网络，使用网段155
+演练内容：主机房断电，主机房所有服务全部中断。紧急切换到备用机房。
+实际演练过程：
+1.主机房断电； 断开阿里云nginx；
+2.这时主机房所有项目停止工作，c端，ota，B端，闸机，人脸服务，全部停止服务。
+3.切断备用机房主从同步
+4.show master status。查看备用机房，binlog日志记录
+5.切换阿里云nginx ip，流量全部指向备用机房，ota通过域名指向备用机房。
+6.替换闸机检票为手持机检票。
+7.主机房恢复，主机房数据库写入备机房数据库信息，做数据库主从同步。
+8.当主机房数据同步了备用机房数据后，断开nginx链接，直到主机房position不再变化。同步备机房数据结束。
+9.切换nginx指向主机房。
+打开备机房主从同步，继续同步主机房数据。 ">
+  <meta property="og:locale" content="en">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="talk">
+    <meta property="article:published_time" content="2024-11-27T13:48:35+08:00">
+    <meta property="article:modified_time" content="2024-11-27T13:48:35+08:00">
+    <meta property="og:image" content="https://cshblog.xyz/">
+
+
+
+
+
+
+    <meta property="article:published_time" content="2024-11-27 13:48:35 &#43;0800 CST" />
+
+
+
+
+
+
+
+
+
+    
+  
+    
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-FR0X89RMPP"></script>
+      <script>
+        var doNotTrack = false;
+        if ( false ) {
+          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
+          var doNotTrack = (dnt == "1" || dnt == "yes");
+        }
+        if (!doNotTrack) {
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-FR0X89RMPP');
+        }
+      </script>
+    
+  
+
+
+
+
+    </head>
+
+    
+        <body>
+    
+    
+        <div class="container">
+            <header class="header">
+    <span class="header__inner">
+        <a href="/" style="text-decoration: none;">
+    <div class="logo">
+        
+            <span class="logo__mark">></span>
+            <span class="logo__text ">
+                hello</span>
+            <span class="logo__cursor" style=
+                  "
+                   
+                   ">
+            </span>
+        
+    </div>
+</a>
+
+
+        <span class="header__right">
+            
+                <nav class="menu">
+    <ul class="menu__inner"><li><a href="/articles">博客</a></li><li><a href="/pictures">画廊</a></li><li><a href="/tags/">标签</a></li><li><a href="/author">关于</a></li><li><a href="/search">搜索</a></li><li><a href="/talk">杂谈</a></li>
+    </ul>
+</nav>
+
+                <span class="menu-trigger">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                        <path d="M0 0h24v24H0z" fill="none"/>
+                        <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/>
+                    </svg>
+                </span>
+            
+            <span style="margin-right: 10px;">
+               |
+            </span>
+                <span class="theme-toggle not-selectable"><svg class="theme-toggler" width="24" height="24" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+   <path d="M22 41C32.4934 41 41 32.4934 41 22C41 11.5066 32.4934 3 22
+   3C11.5066 3 3 11.5066 3 22C3 32.4934 11.5066 41 22 41ZM7 22C7
+   13.7157 13.7157 7 22 7V37C13.7157 37 7 30.2843 7 22Z"/>
+ </svg></span>
+        </span>
+    </span>
+</header>
+
+
+            <div class="content">
+                
+    <main class="post">
+
+        <div class="post-info">
+            
+            </p>
+        </div>
+
+        <article>
+            <h2 class="post-title"><a href="https://cshblog.xyz/talk/sahngyejifang/">上海野生动物园主备机房切换演练</a></h2>
+
+            
+            
+            
+
+            <div class="post-content">
+                <p>为响应野生动物园紧急事件预警演练，包括 地震，火灾，台风等一系列灾害造成的断电问题。公司在上野搭建了两套机房，分别为主机房和备用机房。</p>
+<p>主机房：处理目前动物园所有业务。也是动物园一直在使用的系统。使用网段2</p>
+<p>备用机房：与主机房不同电路，不同网络，使用网段155</p>
+<p>演练内容：主机房断电，主机房所有服务全部中断。紧急切换到备用机房。</p>
+<p>实际演练过程：</p>
+<p>1.主机房断电； 断开阿里云nginx；</p>
+<p>2.这时主机房所有项目停止工作，c端，ota，B端，闸机，人脸服务，全部停止服务。</p>
+<p>3.切断备用机房主从同步</p>
+<p>4.show master status。查看备用机房，binlog日志记录</p>
+<p>5.切换阿里云nginx ip，流量全部指向备用机房，ota通过域名指向备用机房。</p>
+<p>6.替换闸机检票为手持机检票。</p>
+<p>7.主机房恢复，主机房数据库写入备机房数据库信息，做数据库主从同步。</p>
+<p>8.当主机房数据同步了备用机房数据后，断开nginx链接，直到主机房position不再变化。同步备机房数据结束。</p>
+<p>9.切换nginx指向主机房。</p>
+<ol start="10">
+<li>打开备机房主从同步，继续同步主机房数据。</li>
+</ol>
+
+            </div>
+        </article>
+
+        <hr />
+
+        <div class="post-info">
+            
+            
+  		</div>
+    </main>
+
+            </div>
+
+            
+                <footer class="footer">
+    
+    
+</footer>
+
+            
+        </div>
+
+        
+
+
+
+<script type="text/javascript" src="/bundle.min.85fad2de4f13fec3bcb3b3cb10430cdb44a7b4a9749b32938241a5c6e77718df7624f1002b880521fdc26e24ec1077fda214bf1cb36ee3045510760d09638cae.js" integrity="sha512-hfrS3k8T/sO8s7PLEEMM20SntKl0mzKTgkGlxud3GN92JPEAK4gFIf3CbiTsEHf9ohS/HLNu4wRVEHYNCWOMrg=="></script>
+
+
+
+
+    </body>
+</html>
