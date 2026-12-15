@@ -1,7 +1,7 @@
 +++
 title = 'K8s'
 date = 2026-06-05T09:45:08+08:00
-draft = true
+draft = false
 
 tags= ['Red Hat','LINUX','K8S']
 
