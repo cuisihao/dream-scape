@@ -1,0 +1,41 @@
+{{ define "body" }}
+    <body class="{{ if .Site.Params.backgroundImage }} background-image" style="background-image: url('{{ .Site.Params.backgroundImage }}');" {{ else }}"{{ end }}>
+{{ end }}
+
+{{ define "main" }}
+    <main aria-role="main">
+        <div>
+            {{ if .Site.Params.Portrait.Path }}
+                <img src="{{ .Site.Params.Portrait.Path }}" class="circle" alt="{{ .Site.Params.Portrait.Alt }}" style="max-width: {{ .Site.Params.Portrait.MaxWidth }}" />
+            {{ end }}
+
+<script src="https://sdk.jinrishici.com/v2/browser/jinrishici.js" charset="utf-8"></script>
+<div style="max-width: 100%; width: 100%; white-space: nowrap; word-break: keep-all; height: 60px;">
+  <span id="sentence" style="vertical-align: middle; line-height: normal; white-space: nowrap; display: inline-block; font-family: 'KaiTi', 'LiSu', 'STXingkai', serif; font-size: 30px;"></span>
+</div>
+<div id="poem_info" style="font-size: 1.125rem; line-height: 1.75rem;">
+  <span id="title" style="vertical-align: middle; line-height: normal; white-space: nowrap; display: inline-block; font-size: 20px; font-family: 'KaiTi', 'LiSu', 'STXingkai', serif;"></span>
+  <span id="author" style="width: 30; height: 20px; background: linear-gradient(145deg, #8B0000, #FF6347); border: 4px solid #8B0000; border-radius: 10px; box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.3); align-items: center; justify-content: center; font-size: 15px; color: white; font-family: 'KaiTi', serif;"></span>
+</div>
+<script type="text/javascript">
+  jinrishici.load(function(result) {
+    var sentence = document.querySelector("#sentence")
+    var title = document.querySelector("#title")
+    var author = document.querySelector("#author")
+    sentence.innerHTML = result.data.content
+    title.innerHTML = '「' + result.data.origin.title + '」'
+    author.innerHTML = result.data.origin.author
+  });
+</script>
+            <h1>{{ .Site.Title }}</h1>
+
+            {{ partial "subtitle.html" . }}
+
+            {{- with .Site.Params.social }}
+                <div>
+                    {{ partial "social-icons.html" . }}
+                </div>
+            {{- end }}
+        </div>
+    </main>
+{{ end }}
